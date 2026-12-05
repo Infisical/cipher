@@ -229,6 +229,18 @@ button.stepButton:focus-visible {
   padding: 0;
   border: 0;
 }
+.form[data-fill],
+.form[data-fill] > .fields,
+.form[data-fill] .viewport {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.form[data-fill] .body {
+  flex: 1 1 0;
+  min-height: 0;
+}
 .asideFrame {
   --cipher-multi-step-pad: var(--cipher-space-overlay-inset);
   container-type: inline-size;

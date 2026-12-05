@@ -74,6 +74,8 @@ export interface MultiStepStep {
   /** The final action's look when this is the last step: destructive for an irreversible submit, such as a break-glass request. Overrides the flow's completeVariant. */
   completeVariant?: "primary" | "destructive" | "accent";
   completeIcon?: IconName;
+  /** Holds the step to the sheet's height between header and footer as a flex column, so a child that grows (a file tree beside an editor, a DataTable with height="fill") takes the rest instead of leaving an empty band above the footer. For variant sheet and view in the stack layout. */
+  fill?: boolean;
   /** false drops the footer on this step, Cancel, Back and the primary button with it, for a step whose own control calls next, such as a picker. The dialog or sheet still closes from its close button and Escape, and a validate message has nowhere to show, so report problems on fields or with a toast. */
   footer?: false;
   /** The step's secondary footer button: Cancel on the first step, Back on later ones. false hides it, for a step whose final action already closes, such as Done after a save. label shows a button with that label that closes the flow, as Cancel does, in place of Cancel or Back, such as Close once a save has made going back pointless. The dialog or sheet still closes from its close button and Escape. */
@@ -519,6 +521,8 @@ export const MultiStep = ({
     Boolean(details);
   const aside =
     layout === "aside" && (variant === "dialog" || variant === "sheet");
+  const fill =
+    Boolean(entry?.fill) && !aside && (variant === "sheet" || variant === "view");
   const about = aside && entry.aside && (
     <>
       <p className={styles.eyebrow}>
@@ -586,6 +590,7 @@ export const MultiStep = ({
       id={formId}
       data-slot={variant === "page" ? undefined : "multi-step"}
       data-variant={variant === "page" ? undefined : variant}
+      data-fill={fill || undefined}
       noValidate
       className={styles.form}
       onSubmit={(event) => {
@@ -598,7 +603,9 @@ export const MultiStep = ({
         <motion.div
           ref={viewport}
           initial={false}
-          animate={height === undefined ? undefined : { height }}
+          animate={
+            fill ? { height: "auto" } : height === undefined ? undefined : { height }
+          }
           transition={reduced ? { duration: 0 } : spring.moderate}
           className={styles.viewport}
         >
@@ -774,7 +781,9 @@ export const MultiStep = ({
             <SheetSubheader>{meter}</SheetSubheader>,
             view.subheader,
           )}
-        <SheetBody className={className}>{fields}</SheetBody>
+        <SheetBody className={className} fill={fill}>
+          {fields}
+        </SheetBody>
         {footer &&
           view?.footer &&
           createPortal(
@@ -817,7 +826,10 @@ export const MultiStep = ({
           {meter && (
             <SheetSubheader className={meterClass}>{meter}</SheetSubheader>
           )}
-          <SheetBody className={aside ? styles.asideBody : undefined}>
+          <SheetBody
+            className={aside ? styles.asideBody : undefined}
+            fill={fill}
+          >
             {body}
           </SheetBody>
           {footer && (

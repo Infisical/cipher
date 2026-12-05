@@ -1874,6 +1874,10 @@
         "module": "multi-step/row-switch"
       },
       {
+        "title": "A step that fills the sheet's height",
+        "module": "multi-step/fill"
+      },
+      {
         "title": "Aside layout: short content, with the rules running the full body height",
         "module": "multi-step/aside-short"
       },
