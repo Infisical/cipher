@@ -123,8 +123,8 @@ function Button({
     cornerBadge?: React.ReactNode;
     /** trigger: the label sits at the start and truncates and a chevron (iconRight, chev-down by default) sits at the end, with SelectTrigger's padding, for a Button that opens a menu, popover or picker. */
     layout?: "trigger";
-    /** For variant link: always (the default) keeps the underline at rest; hover draws it only on hover and keyboard focus, for a record name in a table row. */
-    underline?: "always" | "hover";
+    /** For variant link: always (the default) keeps the underline at rest; hover draws it only on hover and keyboard focus, for a record name in a table row; dotted keeps a dotted underline at rest, for a value with more behind it on hover, such as a cost with its breakdown in a tooltip. */
+    underline?: "always" | "hover" | "dotted";
     /** A square dot on an icon-only trigger whose search or filter is in effect. Put any count in the label or tooltip, not in the button. */
     applied?: boolean;
     /** A square accent dot after the label while the value on screen differs from what was saved, such as a view picker whose filters changed. It is exposed as the accessible description ("Edited"), so it survives an aria-label. */

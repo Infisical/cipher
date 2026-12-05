@@ -70,6 +70,16 @@ export default function Example() {
           {"link, underline on hover"}
         </figcaption>
       </figure>
+      <figure className="m-0 flex w-full min-w-0 flex-col items-center gap-3 text-center">
+        <div className="flex min-h-8 w-full min-w-0 flex-col items-center gap-3">
+          <Button variant="link" underline="dotted">
+            $4.12
+          </Button>
+        </div>
+        <figcaption className="text-muted-foreground text-xs">
+          {"link, dotted underline for a value with more on hover"}
+        </figcaption>
+      </figure>
     </div>
   );
 }

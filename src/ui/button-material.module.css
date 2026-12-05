@@ -231,6 +231,12 @@
     text-decoration-line: underline;
   }
 }
+.link.link[data-underline="dotted"] {
+  text-decoration-style: dotted;
+}
+.link.link[data-underline="dotted"]:not([href]) {
+  cursor: default;
+}
 .link.link:active:not(:disabled, [aria-disabled="true"]) {
   text-decoration-thickness: var(--cipher-space-2);
 }
