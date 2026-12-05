@@ -708,6 +708,23 @@
 .cipher [data-sections] > [data-slot="sheet-form"] > [data-slot="sheet-footer"] {
   border-top: var(--cipher-size-control-border) solid var(--cipher-line-soft);
 }
+/* A header or footer rendered by a child component outside SheetSections is not a direct child, so
+   the content is not split into sections; it still gets the rules the head and foot would draw. */
+.cipher
+  [data-slot="sheet-content"]:not([data-sections])
+  [data-slot="sheet-header"]:not([data-sections] *) {
+  border-bottom: var(--cipher-size-control-border) solid var(--cipher-line-soft);
+}
+.cipher
+  [data-slot="sheet-content"]:not([data-sections])
+  [data-slot="sheet-header"][data-tabs]:not([data-sections] *) {
+  padding-bottom: 0;
+}
+.cipher
+  [data-slot="sheet-content"]:not([data-sections])
+  [data-slot="sheet-footer"]:not([data-sections] *) {
+  border-top: var(--cipher-size-control-border) solid var(--cipher-line-soft);
+}
 /* A form around the sections owns its footer submit; it draws no box, so the pinned layout is the same. */
 .cipher [data-sections] > :is([data-slot="sheet-form"], [data-slot="dialog-form"]) {
   display: contents;

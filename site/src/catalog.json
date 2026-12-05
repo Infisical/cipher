@@ -2350,6 +2350,10 @@
         "module": "sheet/wrapped-sections"
       },
       {
+        "title": "Header and footer from a child component, without SheetSections",
+        "module": "sheet/child-sections"
+      },
+      {
         "title": "Nested views: a MultiStep inside the sheet",
         "module": "sheet/nested-views"
       },

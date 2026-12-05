@@ -29,6 +29,12 @@
       > [data-slot="sheet-header"]:not(:has(~ :not([data-slot="sheet-view-subheader"]:empty)))
       > [data-slot="sheet-header-tabs"]
   )
+  .tabsTrack,
+:global(
+    [data-slot="sheet-content"]:not([data-sections])
+      [data-slot="sheet-header"]:not([data-sections] *)
+      > [data-slot="sheet-header-tabs"]
+  )
   .tabsTrack {
   border-bottom: 0;
 }
