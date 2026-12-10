@@ -59,6 +59,19 @@
 .shell > [data-slot="sidebar"][data-edge][data-collapsed]:not([data-sheet]) {
   width: var(--cipher-size-sidebar-rail);
 }
+/* The column takes its final width at once and the sidebar animates over it, out of flow: a column that followed the animating width would lay out and repaint the whole page on every frame. */
+.shell:has(> [data-slot="sidebar"]:not([data-sheet])) {
+  grid-template-columns: var(--cipher-size-sidebar) minmax(0, 1fr);
+}
+.shell:has(> [data-slot="sidebar"][data-collapsed]:not([data-sheet])) {
+  grid-template-columns: var(--cipher-size-sidebar-rail) minmax(0, 1fr);
+}
+.shell > [data-slot="sidebar"]:not([data-sheet]) {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+}
 .shell[data-mode="narrow"] > .inset {
   margin: 0;
   border: 0;
