@@ -1904,11 +1904,33 @@ tbody > .nativeTableRow {
   > td:is([data-pin="true"], .tableActions)::after {
   inset-inline-start: var(--cipher-size-control-border);
 }
+/* A stacked table pins nothing, so every cell takes the filter and none the wash. */
+.tableScroll[data-stacked]
+  :where(
+    tbody[data-has-focus]
+      > .nativeTableRow:not([data-focused], [data-contains-focus], [data-focus-anchor])
+  )
+  > td:is([data-pin], .tableActions) {
+  filter: opacity(var(--cipher-opacity-row-dim));
+}
+.tableScroll[data-stacked]
+  :where(
+    tbody[data-has-focus]
+      > .nativeTableRow:not(
+        [data-focused],
+        [data-contains-focus],
+        [data-focus-anchor],
+        [data-focus-ring]
+      )
+  )
+  > td:is([data-pin], .tableActions)::after {
+  content: none;
+}
 @media (hover: hover) {
   tbody > .nativeTableRow:hover > td {
     filter: none;
   }
-  tbody > .nativeTableRow:hover > td:is([data-pin], .tableActions)::after {
+  tbody > .nativeTableRow:hover:not([data-focus-ring]) > td:is([data-pin], .tableActions)::after {
     content: none;
   }
 }
