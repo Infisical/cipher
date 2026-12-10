@@ -40,7 +40,11 @@
   height: var(--cipher-size-glyph);
   stroke-width: var(--cipher-stroke-icon);
   color: var(--cipher-muted);
-  transition: color var(--cipher-duration-fast) var(--cipher-ease-fade);
+  /* Hidden at rest but still laid out, so showing it never moves the label or the cells after it. */
+  opacity: 0;
+  transition:
+    opacity var(--cipher-duration-fast) var(--cipher-ease-fade),
+    color var(--cipher-duration-fast) var(--cipher-ease-fade);
 }
 .chevron:only-child {
   margin-inline-start: auto;
@@ -48,11 +52,21 @@
 :global(td)[data-wrap] .chevron {
   margin-block-start: calc((1lh - var(--cipher-size-glyph)) / 2);
 }
-.rowLink[data-disabled] .chevron {
-  color: var(--cipher-faint);
-}
-:is(:global(tr), :global([data-slot="card"])):is(:hover, :focus-within) .stretched .chevron {
+:is(:global(tr), :global([data-slot="card"])):is(:hover, :focus-within) .stretched .chevron,
+.rowLink:not(.stretched, [data-disabled]):is(:hover, :focus-visible) .chevron {
+  opacity: 1;
   color: var(--cipher-ink);
+}
+/* Nothing hovers on a touch screen, so a row that navigates keeps its chevron there. */
+@media (hover: none) {
+  .rowLink:not([data-disabled]) .chevron {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
 }
 /* Static, so the cover is sized by the cell and not by the stretched-row rule that lifts other links. */
 .cellLink {

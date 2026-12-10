@@ -105,7 +105,7 @@ export default function Example() {
           />
         </div>
         <figcaption className="text-muted-foreground text-xs">
-          {"DataTable rows open their page; the last row is disabled"}
+          {"DataTable rows open their page and show a chevron on hover or keyboard focus; the last row is disabled"}
         </figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
