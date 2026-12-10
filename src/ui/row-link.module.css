@@ -52,7 +52,11 @@
 :global(td)[data-wrap] .chevron {
   margin-block-start: calc((1lh - var(--cipher-size-glyph)) / 2);
 }
-:is(:global(tr), :global([data-slot="card"])):is(:hover, :focus-within) .stretched .chevron,
+/* Each link answers to its own host, so a Card around a table doesn't show every row's chevron. */
+:global(tr)[data-stretched-link]:is(:hover, :focus-within) .stretched .chevron,
+:global([data-slot="card"])[data-stretched-link]:is(:hover, :focus-within)
+  .stretched:not(:global(tr) .stretched)
+  .chevron,
 .rowLink:not(.stretched, [data-disabled]):is(:hover, :focus-visible) .chevron {
   opacity: 1;
   color: var(--cipher-ink);
