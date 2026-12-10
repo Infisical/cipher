@@ -55,7 +55,7 @@
 /* Each link answers to its own host, so a Card around a table doesn't show every row's chevron. */
 :global(tr)[data-stretched-link]:is(:hover, :focus-within) .stretched .chevron,
 :global([data-slot="card"])[data-stretched-link]:is(:hover, :focus-within)
-  .stretched:not(:global(tr) .stretched)
+  .stretched:not(:global(tr)[data-stretched-link] .stretched)
   .chevron,
 .rowLink:not(.stretched, [data-disabled]):is(:hover, :focus-visible) .chevron {
   opacity: 1;
