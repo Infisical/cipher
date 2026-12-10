@@ -1927,7 +1927,8 @@ tbody > .nativeTableRow {
   content: none;
 }
 @media (hover: hover) {
-  tbody > .nativeTableRow:hover > td {
+  tbody > .nativeTableRow:hover > td,
+  .tableScroll[data-stacked] tbody > .nativeTableRow:hover > td {
     filter: none;
   }
   tbody > .nativeTableRow:hover:not([data-focus-ring]) > td:is([data-pin], .tableActions)::after {
