@@ -5,3 +5,7 @@
 body {
   margin: 0;
 }
+
+.cipher[data-theme="dark"] {
+  --cipher-chart-halftone-peak: 0.8;
+}

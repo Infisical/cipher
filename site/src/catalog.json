@@ -3082,5 +3082,65 @@
         "module": "hue/accent"
       }
     ]
+  },
+  {
+    "id": "halftone-charts",
+    "title": "Halftone charts (exploration)",
+    "summary": "Exploration of halftone treatments for line, donut and bar charts.",
+    "group": "Patterns",
+    "examples": [
+      {
+        "title": "Line: today",
+        "module": "halftone-charts/line-today"
+      },
+      {
+        "title": "Line L1: primary series only",
+        "module": "halftone-charts/line-primary"
+      },
+      {
+        "title": "Line L2: every series, interleaved",
+        "module": "halftone-charts/line-lattice"
+      },
+      {
+        "title": "Line L3: halftone areas, hairline strokes",
+        "module": "halftone-charts/line-bold"
+      },
+      {
+        "title": "Donut: today",
+        "module": "halftone-charts/donut-today"
+      },
+      {
+        "title": "Donut D1: halftone remainder and track",
+        "module": "halftone-charts/donut-remainder"
+      },
+      {
+        "title": "Donut D2: density ramp for neutral categories",
+        "module": "halftone-charts/donut-density"
+      },
+      {
+        "title": "Donut D3: every segment textured",
+        "module": "halftone-charts/donut-halftone"
+      },
+      {
+        "title": "Bars: today",
+        "module": "halftone-charts/bar-today"
+      },
+      {
+        "title": "Bars B1: halftone marks what is not measured",
+        "module": "halftone-charts/bar-restrained"
+      },
+      {
+        "title": "Bars B2: fade from the value with a solid cap",
+        "module": "halftone-charts/bar-fade"
+      },
+      {
+        "title": "Bars B3: density by value or rank",
+        "module": "halftone-charts/bar-density"
+      },
+      {
+        "title": "Recommended set",
+        "module": "halftone-charts/recommended"
+      }
+    ]
   }
 ]

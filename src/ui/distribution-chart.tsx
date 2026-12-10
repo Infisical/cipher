@@ -6,6 +6,7 @@ import { Cell, Pie, PieChart } from "recharts";
 import type { CipherLinkTarget } from "../lib/link";
 import { cn } from "../lib/utils";
 import { ChartContainer, chartSeries } from "./chart";
+import { HalftoneDensity, HalftoneSwatch } from "./chart-halftone";
 import { RowLink } from "./row-link";
 import {
   Table,
@@ -41,7 +42,11 @@ export type DistributionChartProps = Omit<React.ComponentProps<"div">, "children
   /** Adds a Total row under the table. */
   showTotal?: boolean;
   empty?: React.ReactNode;
+  /** remainder draws Other and the empty ring as halftone; density draws items without their own color in ink at falling densities; halftone textures every segment in its own color. */
+  texture?: "remainder" | "density" | "halftone";
 };
+
+const densityRamp = [1, 0.69, 0.44, 0.25, 0.13];
 
 const SIZE = 128;
 
@@ -80,13 +85,17 @@ export function DistributionChart({
   otherLabel = "Other",
   showTotal = true,
   empty = "No data",
+  texture,
   className,
   ...props
 }: DistributionChartProps) {
   const patternId = `${React.useId()}-other`;
   const plotted = items.filter((item) => Number.isFinite(item.value) && item.value > 0);
   const total = plotted.reduce((sum, item) => sum + item.value, 0);
-  const limit = Math.max(2, Math.floor(max));
+  const limit = Math.max(
+    2,
+    Math.floor(texture === "density" ? Math.min(max, densityRamp.length) : max)
+  );
   const folded =
     plotted.length > limit
       ? new Set(
@@ -120,6 +129,19 @@ export function DistributionChart({
       : [])
   ];
   const isEmpty = total === 0;
+  const texturePrefix = `${patternId}-texture`;
+  const textures = rows.map((row, index) => {
+    if (!texture) return undefined;
+    if (row.other) return { color: "var(--cipher-muted)", density: texture === "density" ? 0.13 : 0.5 };
+    const own = shown[index]?.color;
+    if (texture === "remainder") return undefined;
+    if (texture === "density")
+      return own ? undefined : { color: "var(--cipher-ink)", density: densityRamp[Math.min(index, densityRamp.length - 1)] };
+    return { color: row.color, density: Math.max(0.44, 1 - index * 0.14) };
+  });
+  const fillFor = (index: number) =>
+    textures[index] ? `url(#${texturePrefix}-${index})` : rows[index].color;
+  const emptyFill = texture ? `url(#${texturePrefix}-empty)` : "var(--cipher-line-soft)";
 
   return (
     <div data-slot="distribution-chart" className={cn(styles.root, className)} {...props}>
@@ -145,6 +167,25 @@ export function DistributionChart({
                 <rect width="4" height="4" fill="var(--cipher-tint)" />
                 <rect width="2" height="4" fill="var(--cipher-faint)" />
               </pattern>
+              {textures.map(
+                (entry, index) =>
+                  entry && (
+                    <HalftoneDensity
+                      key={index}
+                      id={`${texturePrefix}-${index}`}
+                      color={entry.color}
+                      density={entry.density}
+                      cell={4}
+                    />
+                  )
+              )}
+              {texture && (
+                <HalftoneDensity
+                  id={`${texturePrefix}-empty`}
+                  color="var(--cipher-muted)"
+                  density={0.25}
+                />
+              )}
             </defs>
             <Pie
               data={isEmpty ? [{ id: "empty", value: 1 }] : rows}
@@ -160,9 +201,9 @@ export function DistributionChart({
               isAnimationActive={false}
             >
               {isEmpty ? (
-                <Cell fill="var(--cipher-line-soft)" />
+                <Cell fill={emptyFill} />
               ) : (
-                rows.map((row) => <Cell key={row.key} fill={row.color} />)
+                rows.map((row, index) => <Cell key={row.key} fill={fillFor(index)} />)
               )}
             </Pie>
           </PieChart>
@@ -183,12 +224,16 @@ export function DistributionChart({
                 <TableRow key={row.key}>
                   <TableCell className={styles.labelCell}>
                     <span className={styles.name}>
+                      {textures[rows.indexOf(row)] ? (
+                        <HalftoneSwatch fill={fillFor(rows.indexOf(row))} />
+                      ) : (
                       <span
                         aria-hidden="true"
                         className={styles.swatch}
                         data-other={row.other || undefined}
                         style={row.other ? undefined : { background: row.color }}
                       />
+                      )}
                       {row.link ? (
                         <RowLink link={row.link} chevron={false} title={row.label}>
                           {row.label}
