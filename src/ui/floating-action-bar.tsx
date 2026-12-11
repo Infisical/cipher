@@ -29,7 +29,7 @@ export interface FloatingAction {
   /** Not needed on an action that only opens its items. */
   onClick?: () => void;
   /** Turns the action into a menu of related actions, such as Copy with "To clipboard" and "To another folder". In More the items are listed on their own, so each label must read alone. */
-  items?: readonly FloatingAction[];
+  items?: readonly Omit<FloatingAction, "items">[];
   danger?: boolean;
   disabled?: boolean;
   /** Blocks the action and says why, as Button disabledReason: it stays focusable, the reason shows in a tooltip on hover and keyboard focus and is its accessible description. In More it is the item's description. */
@@ -111,7 +111,7 @@ const MenuAction = ({ action }: { action: FloatingAction }) => {
     <DropdownMenuGroup className={styles.blockedGroup}>
       {row}
       <DropdownMenuItem aria-describedby={reasonId} onSelect={fix.onClick}>
-        <Icon icon="arrow-right" />
+        <Icon icon={fix.icon ?? "arrow-right"} />
         {fix.label}
       </DropdownMenuItem>
     </DropdownMenuGroup>
@@ -147,8 +147,10 @@ const BlockedAction = ({
   };
   const hover = (enter: boolean) => (event: React.PointerEvent) => {
     if (event.pointerType !== "mouse") return;
-    if (enter) later(true, open ? 0 : 150);
-    else if (!pressed.current) later(false, 200);
+    if (!enter) {
+      if (!pressed.current) later(false, 200);
+    } else if (open) window.clearTimeout(timer.current);
+    else later(true, 150);
   };
   return (
     <Popover
@@ -204,17 +206,16 @@ const BlockedAction = ({
         <Button
           variant="secondary"
           size="sm"
+          icon={fix.icon}
           onClick={(event) => {
             const bar = trigger.current?.closest('[role="toolbar"]');
-            const refocus = pressed.current;
             fix.onClick();
             setOpen(false);
-            if (refocus)
-              requestAnimationFrame(() =>
-                bar
-                  ?.querySelector<HTMLElement>(`[data-action-label="${CSS.escape(action.label)}"]`)
-                  ?.focus()
-              );
+            requestAnimationFrame(() =>
+              bar
+                ?.querySelector<HTMLElement>(`[data-action-label="${CSS.escape(action.label)}"]`)
+                ?.focus()
+            );
             event.stopPropagation();
           }}
         >
@@ -228,7 +229,7 @@ const BlockedAction = ({
 const InlineAction = ({ action }: { action: FloatingAction }) => {
   if (action.disabledReason && action.disabledFix)
     return <BlockedAction action={action} fix={action.disabledFix} />;
-  if (action.items && !action.disabled && !action.disabledReason)
+  if (action.items && !action.disabled && !action.disabledReason && !action.loading)
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -379,7 +380,14 @@ export const FloatingActionBar = ({
   });
   const inline = actions.slice(0, fit);
   const overflow = [...actions.slice(fit), ...moreActions];
-  const listed = overflow.flatMap((action) => action.items ?? [action]);
+  const listed = overflow.flatMap(
+    (action): readonly FloatingAction[] =>
+      action.items?.map((item) => ({
+        ...item,
+        disabled: item.disabled || action.disabled || action.loading,
+        disabledReason: item.disabledReason ?? action.disabledReason
+      })) ?? [action]
+  );
   const floating = (
     <AnimatePresence>
       {shown && (
