@@ -391,7 +391,9 @@ export const FloatingActionBar = ({
         disabledReason: item.disabledReason ?? action.disabledReason,
         disabledFix:
           item.disabledFix ??
-          (index === 0 && !item.disabledReason ? action.disabledFix : undefined)
+          (index === action.items?.findIndex((entry) => !entry.disabledReason)
+            ? action.disabledFix
+            : undefined)
       })) ?? [action]
   );
   const floating = (
