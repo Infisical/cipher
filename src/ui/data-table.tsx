@@ -215,7 +215,7 @@ interface DataTableBaseProps<Row> {
   containerRef?: React.Ref<HTMLDivElement>;
   /** Layout classes for the scroll container, such as a flex-fill height. */
   containerClassName?: string;
-  /** One level of child rows under a row, indented by space-row-indent. */
+  /** One level of child rows under a row. They start at the parent's content edge; stacked rows indent them behind a guide line. */
   getRowChildren?: (row: Row) => readonly Row[] | undefined;
   /** Rows that stay in the table but read as inactive, such as disabled or archived ones: muted text on the done ground. */
   isRowMuted?: (row: Row) => boolean;
@@ -381,10 +381,13 @@ export function DataTable<Row>({
   const effectiveRowHeight =
     measuredRow.requested === requestedRowHeight ? measuredRow.height : requestedRowHeight;
   const expand = (list: readonly Row[], depth: number) =>
-    list.flatMap((row) => [
-      { row, depth },
-      ...(getRowChildren?.(row) ?? []).map((child) => ({ row: child, depth: depth + 1 }))
-    ]);
+    list.flatMap((row) => {
+      const children = getRowChildren?.(row) ?? [];
+      return [
+        { row, depth, parent: children.length > 0 },
+        ...children.map((child) => ({ row: child, depth: depth + 1, parent: false }))
+      ];
+    });
   const sections = groups
     ? groups
         .filter((group) => group.rows.length > 0)
@@ -1009,7 +1012,7 @@ export function DataTable<Row>({
       ...(action.menu ? { menu: action.menu(row) } : { onSelect: () => action.onSelect(row) })
     })) as UpToThree<RowAction> | undefined;
   const renderRow = (
-    { row, depth }: { row: Row; depth: number },
+    { row, depth, parent }: { row: Row; depth: number; parent: boolean },
     position: number,
     rowIndex: number
   ) => {
@@ -1061,12 +1064,10 @@ export function DataTable<Row>({
                 <CellContent
                   shrink={column.id === shrinkColumn}
                   secondary={undefined}
-                  depth={depth > 0 && !stacked ? depth : undefined}
                   maxWidth={column.maxWidth}
                 >
                   <div
                     className={styles.tablePrimary}
-                    data-depth={depth > 0 && !stacked ? depth : undefined}
                     style={{ maxWidth: column.maxWidth }}
                   >
                     <NameLine media={<Icon name="lock" />} title={restricted}>
@@ -1123,6 +1124,7 @@ export function DataTable<Row>({
         data-sortable-lifted={sortRows.lift?.key === getRowId(row) || undefined}
         data-stack-row={stacked || undefined}
         data-depth={stacked && depth > 0 ? depth : undefined}
+        data-parent={parent || undefined}
         role={role("row")}
         onClick={
           activate || extra?.onClick
@@ -1190,14 +1192,12 @@ export function DataTable<Row>({
               shrink={column.id === shrinkColumn}
               secondary={secondary}
               wrap={Boolean(column.wrap)}
-              depth={depth > 0 && !stacked && column.id === indentColumn ? depth : undefined}
               maxWidth={column.maxWidth}
             >
               <div
                 className={column.primary ? styles.tablePrimary : styles.tableValue}
                 data-mono={column.mono || undefined}
                 data-wrap={column.wrap || undefined}
-                data-depth={depth > 0 && !stacked && column.id === indentColumn ? depth : undefined}
                 data-cell-value={column.id}
                 style={{ maxWidth: column.maxWidth }}
               >
@@ -1918,14 +1918,12 @@ function CellContent({
   shrink,
   secondary,
   wrap,
-  depth,
   maxWidth,
   children
 }: {
   shrink: boolean;
   secondary: React.ReactNode;
   wrap?: boolean;
-  depth?: number;
   maxWidth?: number;
   children: React.ReactNode;
 }) {
@@ -1938,7 +1936,6 @@ function CellContent({
         <div
           className={styles.tableSecondary}
           data-wrap={wrap || undefined}
-          data-depth={depth}
           style={{ maxWidth }}
         >
           {secondary}
