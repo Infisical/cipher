@@ -1834,33 +1834,105 @@ tbody > .nativeTableRow {
 :where(.nativeTableRow[data-drop-target] > td) {
   box-shadow: var(--cipher-drop-edge);
 }
-/* filter, not opacity, so the dim composes with opacity reveals inside the cells; a cell holding only text dims itself, since text has no element to filter. */
-:where(tbody > .nativeTableRow > td[data-text-only], tbody > .nativeTableRow > td > *) {
-  transition: filter var(--cipher-duration-moderate) var(--cipher-ease-fade);
-}
-/* A row that holds the focused row in a nested table, and the row it expands from, keep full strength. */
+/* The dim is set on cells and never fades: a rule ending in `> td > *` restyles every element in the body on a focus change, and a transition starts one animation per cell, which together cost most of a second on a 100-row table. filter, not opacity, so the dim composes with opacity reveals inside the cells. A row that holds the focused row in a nested table, and the row it expands from, keep full strength. */
 :where(
     tbody[data-has-focus]
       > .nativeTableRow:not([data-focused], [data-contains-focus], [data-focus-anchor])
   )
-  > td[data-text-only]:not([data-pin], .tableActions),
-:where(
-    tbody[data-has-focus]
-      > .nativeTableRow:not([data-focused], [data-contains-focus], [data-focus-anchor])
-  )
-  > td
-  > * {
+  > td:not([data-pin="start"], .tableActions) {
   filter: opacity(var(--cipher-opacity-row-dim));
 }
+/* A cell stuck over the scrolled columns stays opaque, so it dims under a wash of its own ground, which stops short of the edge the cell draws against those columns. */
+.tableScroll
+  :where(
+    tbody[data-has-focus]
+      > .nativeTableRow:not([data-focused], [data-contains-focus], [data-focus-anchor])
+  )
+  > td[data-pin="true"] {
+  filter: none;
+}
+:where(
+    tbody[data-has-focus]
+      > .nativeTableRow:not(
+        [data-focused],
+        [data-contains-focus],
+        [data-focus-anchor],
+        [data-focus-ring]
+      )
+  )
+  > td:is([data-pin="start"], .tableActions)::after,
+.tableScroll
+  :where(
+    tbody[data-has-focus]
+      > .nativeTableRow:not(
+        [data-focused],
+        [data-contains-focus],
+        [data-focus-anchor],
+        [data-focus-ring]
+      )
+  )
+  > td[data-pin="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: inherit;
+  opacity: calc(100% - var(--cipher-opacity-row-dim));
+  pointer-events: none;
+}
+:where(
+    tbody[data-has-focus]
+      > .nativeTableRow:not(
+        [data-focused],
+        [data-contains-focus],
+        [data-focus-anchor],
+        [data-focus-ring]
+      )
+  )
+  > td[data-pin="start"]::after {
+  inset-inline-end: var(--cipher-size-control-border);
+}
+:where(
+    tbody[data-has-focus]
+      > .nativeTableRow:not(
+        [data-focused],
+        [data-contains-focus],
+        [data-focus-anchor],
+        [data-focus-ring]
+      )
+  )
+  > td:is([data-pin="true"], .tableActions)::after {
+  inset-inline-start: var(--cipher-size-control-border);
+}
+/* A stacked table pins nothing, so every cell takes the filter and none the wash. */
+.tableScroll[data-stacked]
+  :where(
+    tbody[data-has-focus]
+      > .nativeTableRow:not([data-focused], [data-contains-focus], [data-focus-anchor])
+  )
+  > td:is([data-pin], .tableActions) {
+  filter: opacity(var(--cipher-opacity-row-dim));
+}
+.tableScroll[data-stacked]
+  :where(
+    tbody[data-has-focus]
+      > .nativeTableRow:not(
+        [data-focused],
+        [data-contains-focus],
+        [data-focus-anchor],
+        [data-focus-ring]
+      )
+  )
+  > td:is([data-pin], .tableActions)::after {
+  content: none;
+}
 @media (hover: hover) {
-  tbody > .nativeTableRow:hover > td[data-text-only],
-  tbody > .nativeTableRow:hover > td > * {
+  tbody > .nativeTableRow:hover > td,
+  .tableScroll[data-stacked] tbody > .nativeTableRow:hover > td {
     filter: none;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  :where(tbody > .nativeTableRow > td[data-text-only], tbody > .nativeTableRow > td > *) {
-    transition: none;
+  tbody > .nativeTableRow:hover:not([data-focus-ring]) > td:is([data-pin], .tableActions)::after {
+    content: none;
   }
 }
 .nativeTableHead,
