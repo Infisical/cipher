@@ -1324,9 +1324,10 @@ tbody > .nativeTableRow[data-loading] {
   --cipher-table-row-layers: none;
   background-color: var(--cipher-table-group-ground);
 }
-/* A row with child rows takes the group ground: its children start at the same edge, so the ground is what sets it apart. */
-.tableScroll tbody > tr[data-parent] {
+/* A row with child rows takes the group ground: its children start at the same edge, so the ground is what sets it apart. :nth-child(n) lifts it over the striped variant's even rows. */
+.tableScroll table tbody > tr[data-parent]:not([data-muted]):nth-child(n) {
   --cipher-table-row-ground: var(--cipher-table-group-ground);
+  background-color: var(--cipher-table-row-ground);
 }
 .tableScroll th.tableGroupHead {
   height: var(--cipher-table-row-height, var(--cipher-size-row));
