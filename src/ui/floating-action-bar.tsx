@@ -129,6 +129,7 @@ const BlockedAction = ({
   const pressed = React.useRef(false);
   const timer = React.useRef<number | undefined>(undefined);
   const trigger = React.useRef<HTMLButtonElement | null>(null);
+  const fixButton = React.useRef<HTMLButtonElement | null>(null);
   const reasonId = React.useId();
   const later = (next: boolean, delay: number) => {
     window.clearTimeout(timer.current);
@@ -143,6 +144,7 @@ const BlockedAction = ({
     event.stopPropagation();
     window.clearTimeout(timer.current);
     pressed.current = true;
+    if (open) fixButton.current?.focus();
     setOpen(true);
   };
   const hover = (enter: boolean) => (event: React.PointerEvent) => {
@@ -204,6 +206,7 @@ const BlockedAction = ({
       >
         <p>{action.disabledReason}</p>
         <Button
+          ref={fixButton}
           variant="secondary"
           size="sm"
           icon={fix.icon}
@@ -382,10 +385,13 @@ export const FloatingActionBar = ({
   const overflow = [...actions.slice(fit), ...moreActions];
   const listed = overflow.flatMap(
     (action): readonly FloatingAction[] =>
-      action.items?.map((item) => ({
+      action.items?.map((item, index) => ({
         ...item,
         disabled: item.disabled || action.disabled || action.loading,
-        disabledReason: item.disabledReason ?? action.disabledReason
+        disabledReason: item.disabledReason ?? action.disabledReason,
+        disabledFix:
+          item.disabledFix ??
+          (index === 0 && !item.disabledReason ? action.disabledFix : undefined)
       })) ?? [action]
   );
   const floating = (
