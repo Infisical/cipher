@@ -55,6 +55,23 @@
   height: var(--cipher-space-20);
   background: var(--cipher-toast-line);
 }
+.blocked {
+  display: inline-flex;
+}
+.reason {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cipher-space-8);
+}
+.reason p {
+  margin: 0;
+}
+/* A blocked item, its reason and the action that lifts the block read as one unit inside a menu. */
+.blockedGroup {
+  margin-block: var(--cipher-space-4);
+  background: color-mix(in oklab, var(--cipher-ink) 6%, transparent);
+}
 .actions {
   display: flex;
   align-items: center;
