@@ -178,6 +178,24 @@ interface DataTableBaseProps<Row> {
    */
   height?: number | "fill";
   /**
+   * Renders only the rows near the visible part of whatever scrolls the table: its own window with
+   * height, otherwise the scroll area or page around it. Unset, a table of more than 100 rows is
+   * windowed and looks the same as before: rows keep their own heights, groups and tree rows are
+   * windowed too, and a row the user pressed or focused stays mounted. false renders every row. A
+   * table with reorder is never windowed.
+   *
+   * true windows at any size and lays rows out at one uniform height. Without height the table
+   * then flows with the page, its header sticks to the top of the page's scroll area, and
+   * horizontal overflow is clipped, so size the columns to fit. Groups ignore true and follow the
+   * default.
+   */
+  virtual?: boolean;
+  /**
+   * Overrides the row height. Prefer leaving it unset: rows are size-row tall, or size-row-two-line
+   * when a column has a secondary line, and virtual rows are laid out at the same heights.
+   */
+  rowHeight?: number;
+  /**
    * A quiet "Show more" at the end of the footer. In a framed Card with footerPlacement="frame" and no
    * footer of its own, the footer moves into the card's frame band; anywhere else it is the table's own.
    */
@@ -259,45 +277,6 @@ export type DataTableProps<Row> = DataTableBaseProps<Row> &
         /** Rows under full-width group header rows, one tbody per group. Groups with no rows are not drawn. */
         groups: readonly DataTableGroup<Row>[];
         rows?: never;
-      }
-  ) &
-  (
-    | {
-        /**
-         * Renders only the rows near the visible part of whatever scrolls the table: its own window with
-         * height, otherwise the scroll area or page around it. Unset, a table of more than 100 rows is
-         * windowed and looks the same as before: rows keep their own heights, groups and tree rows are
-         * windowed too, and a row the user pressed or focused stays mounted. false renders every row. A
-         * table with reorder is never windowed.
-         *
-         * true windows at any size and lays rows out at one uniform height. Without height the table
-         * then flows with the page, its header sticks to the top of the page's scroll area, and
-         * horizontal overflow is clipped, so size the columns to fit. Groups ignore true and follow the
-         * default.
-         */
-        virtual: true;
-        /**
-         * The row height virtual rows are laid out at, for a virtual table whose rows are not the default
-         * height. Leave it unset otherwise: rows are size-row tall, or size-row-two-line when a column has
-         * a secondary line.
-         */
-        rowHeight?: number;
-      }
-    | {
-        /**
-         * Renders only the rows near the visible part of whatever scrolls the table: its own window with
-         * height, otherwise the scroll area or page around it. Unset, a table of more than 100 rows is
-         * windowed and looks the same as before: rows keep their own heights, groups and tree rows are
-         * windowed too, and a row the user pressed or focused stays mounted. false renders every row. A
-         * table with reorder is never windowed.
-         *
-         * true windows at any size and lays rows out at one uniform height. Without height the table
-         * then flows with the page, its header sticks to the top of the page's scroll area, and
-         * horizontal overflow is clipped, so size the columns to fit. Groups ignore true and follow the
-         * default.
-         */
-        virtual?: boolean;
-        rowHeight?: never;
       }
   );
 export function DataTable<Row>({
