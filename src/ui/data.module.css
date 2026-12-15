@@ -1832,6 +1832,12 @@ tbody > .nativeTableRow {
   [data-slot="icon"]:not([data-slot="name-line-badges"] *, [data-slot="cell-badges"] *) {
   color: var(--cipher-bad);
 }
+.nativeTableRow[data-tone="bad"]
+  .tableMediaCell:has(.tablePrimary)
+  > .tableMedia
+  [data-slot="icon"] {
+  color: var(--cipher-bad);
+}
 .nativeTableRow[data-state="selected"] {
   --cipher-table-row-state: var(--cipher-selected-surface);
 }
