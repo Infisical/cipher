@@ -37,6 +37,10 @@ test("a row button covers its row with the default cursor and shows its glyph on
   await expect(row).toHaveCSS("cursor", "default");
   await row.hover({ position: { x: 300, y: 10 } });
   await expect(glyph).toHaveCSS("opacity", "1");
+  const label = button.locator("span").first();
+  await label.hover();
+  await expect(label).toHaveCSS("text-decoration-line", "underline");
+  await expect(label).toHaveCSS("cursor", "default");
   await page.mouse.move(0, 0);
   await button.focus();
   await expect(glyph).toHaveCSS("opacity", "1");

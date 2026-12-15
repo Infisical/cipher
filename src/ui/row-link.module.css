@@ -49,6 +49,11 @@
   text-align: start;
   cursor: default;
 }
+/* Above the row cover, so hovering the name itself still reaches the label and underlines it. */
+.stretched.rowButton .label {
+  position: relative;
+  z-index: 2;
+}
 .rowButton .label {
   text-decoration-thickness: var(--cipher-size-control-border);
   text-underline-offset: var(--cipher-space-3);
