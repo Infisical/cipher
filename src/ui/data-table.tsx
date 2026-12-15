@@ -64,8 +64,18 @@ export interface DataTableColumn<Row> {
   wrap?: boolean | 2;
   /** Badges or icons right after the value, such as a status badge or a description tooltip. The value truncates before they do; at the narrowest widths, once the value is down to 12 characters, a badge that no longer fits hides whole. */
   badges?: (row: Row, index: number) => React.ReactNode;
-  /** A muted second line under the cell's value, such as an email under a name or a key under a label. */
+  /**
+   * A muted second line under the cell's value, such as an email under a name or a key under a label.
+   * Every row of the table then takes the two-line height (size-row-two-line), including rows where
+   * this returns nothing, unless a column wraps or the table sets rowHeight.
+   */
   secondary?: (row: Row, index: number) => React.ReactNode;
+  /**
+   * A leading icon, logo or avatar before the cell's value. It centers on the row, between the value
+   * and its secondary line. In a column that wraps it stays on the first line instead, so it keeps
+   * its place as the text grows.
+   */
+  media?: (row: Row, index: number) => React.ReactNode;
   /** The column's cell in a summary row under the body, such as a total. Any column with a footer adds the row. */
   footer?: React.ReactNode;
   sortable?: boolean;
@@ -180,6 +190,10 @@ interface DataTableBaseProps<Row> {
    * default.
    */
   virtual?: boolean;
+  /**
+   * Overrides the row height. Prefer leaving it unset: rows are size-row tall, or size-row-two-line
+   * when a column has a secondary line, and virtual rows are laid out at the same heights.
+   */
   rowHeight?: number;
   /**
    * A quiet "Show more" at the end of the footer. In a framed Card with footerPlacement="frame" and no
@@ -373,6 +387,10 @@ export function DataTable<Row>({
   const [focusRow, setFocusRow] = React.useState<number | null>(null);
   const focusPending = React.useRef(false);
   const [tokenRowHeight, setTokenRowHeight] = React.useState<number>();
+  const twoLine =
+    !stacked &&
+    allColumns.some((column) => column.secondary) &&
+    !allColumns.some((column) => column.wrap);
   const requestedRowHeight = rowHeight ?? tokenRowHeight;
   const [measuredRow, setMeasuredRow] = React.useState({
     requested: requestedRowHeight,
@@ -527,9 +545,13 @@ export function DataTable<Row>({
   }, [fill]);
   React.useLayoutEffect(() => {
     if (rowHeight !== undefined || !scroll.current) return;
-    const token = parseFloat(getComputedStyle(scroll.current).getPropertyValue("--cipher-size-row"));
+    const token = parseFloat(
+      getComputedStyle(scroll.current).getPropertyValue(
+        twoLine ? "--cipher-size-row-two-line" : "--cipher-size-row"
+      )
+    );
     if (token > 0) setTokenRowHeight(token);
-  }, [rowHeight]);
+  }, [rowHeight, twoLine]);
   React.useLayoutEffect(() => {
     const container = scroll.current;
     if (!container || stacked || !windowed || !requestedRowHeight || !effectiveRowHeight) return;
@@ -1176,6 +1198,7 @@ export function DataTable<Row>({
           const badges =
             plain && column.badges ? (column.badges(row, position) ?? null) : undefined;
           const secondary = plain ? column.secondary?.(row, position) : undefined;
+          const media = plain ? column.media?.(row, position) : undefined;
           const content = column.toggle ? (
             <ToggleCell
               toggle={column.toggle}
@@ -1191,6 +1214,8 @@ export function DataTable<Row>({
             <CellContent
               shrink={column.id === shrinkColumn}
               secondary={secondary}
+              media={media}
+              align={column.align}
               wrap={Boolean(column.wrap)}
               maxWidth={column.maxWidth}
             >
@@ -1214,7 +1239,8 @@ export function DataTable<Row>({
             !edit &&
             blank(value) &&
             blank(badges) &&
-            blank(secondary)
+            blank(secondary) &&
+            blank(media)
           )
             return null;
           return (
@@ -1529,6 +1555,7 @@ export function DataTable<Row>({
       data-flow={flowing || undefined}
       data-fill={fill || undefined}
       data-stacked={stacked || undefined}
+      data-two-line={(twoLine && rowHeight === undefined) || undefined}
       style={tableStyle}
     >
       {stackBand}
@@ -1917,17 +1944,21 @@ function cellValue(value: React.ReactNode) {
 function CellContent({
   shrink,
   secondary,
+  media,
+  align,
   wrap,
   maxWidth,
   children
 }: {
   shrink: boolean;
   secondary: React.ReactNode;
+  media?: React.ReactNode;
+  align?: DataTableColumn<unknown>["align"];
   wrap?: boolean;
   maxWidth?: number;
   children: React.ReactNode;
 }) {
-  const content =
+  const lines =
     secondary === undefined || secondary === null || secondary === false ? (
       children
     ) : (
@@ -1942,6 +1973,16 @@ function CellContent({
         </div>
       </div>
     );
+  const content = blank(media) ? (
+    lines
+  ) : (
+    <div className={styles.tableMediaCell} data-wrap={wrap || undefined} data-align={align}>
+      <span data-slot="cell-media" className={styles.tableMedia}>
+        {media}
+      </span>
+      <div className={styles.tableMediaBody}>{lines}</div>
+    </div>
+  );
   return shrink ? <div className={styles.tableShrink}>{content}</div> : content;
 }
 export function EnvMark({ present, env }: { present: boolean; env?: string }) {

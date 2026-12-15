@@ -1630,6 +1630,38 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
 .tableScroll[data-virtual] .tableLines > :is(.tableValue, .tablePrimary) {
   min-height: 0;
 }
+/* Leading media centers on the row, so it shares an axis with the checkbox and the row actions. Beside wrapping text it holds the first line instead and stays there as the text grows. */
+.tableMediaCell {
+  display: flex;
+  align-items: center;
+  gap: var(--cipher-space-8);
+  min-width: 0;
+}
+.tableMedia {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.tableMediaBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.tableMediaCell[data-wrap] {
+  align-items: flex-start;
+}
+.tableMediaCell[data-align="end"] {
+  justify-content: flex-end;
+}
+.tableMediaCell[data-align="center"] {
+  justify-content: center;
+}
+.tableMediaCell:is([data-align="end"], [data-align="center"]) > .tableMediaBody {
+  flex: 0 1 auto;
+}
+.tableMediaCell[data-wrap] > .tableMedia {
+  min-height: 1lh;
+}
 /* The summary row sits on the frame band under the raised body, like the header above it. */
 .tableFoot > .nativeTableRow {
   --cipher-table-row-ground: var(--cipher-tint);
@@ -1798,6 +1830,12 @@ tbody > .nativeTableRow {
 .nativeTableRow[data-tone="bad"]
   .tablePrimary
   [data-slot="icon"]:not([data-slot="name-line-badges"] *, [data-slot="cell-badges"] *) {
+  color: var(--cipher-bad);
+}
+.nativeTableRow[data-tone="bad"]
+  .tableMediaCell:has(.tablePrimary)
+  > .tableMedia
+  [data-slot="icon"] {
   color: var(--cipher-bad);
 }
 .nativeTableRow[data-state="selected"] {
@@ -1969,6 +2007,16 @@ tbody > .nativeTableRow {
 }
 .tableScroll:not([data-virtual]) td:is([data-wrap], [data-secondary])[data-valign="top"] > .tableBand {
   min-height: 1lh;
+}
+/* In a two-line table the band is already two lines tall, so a top-aligned cell keeps the plain cell padding. */
+.tableScroll[data-two-line]:not([data-virtual]) td[data-secondary][data-valign="top"] {
+  padding-top: var(--cipher-space-6);
+}
+.tableScroll[data-two-line]:not([data-virtual]) td[data-secondary][data-valign="top"] > .tableBand {
+  min-height: calc(
+    var(--cipher-table-row-height, var(--cipher-size-row)) - 2 * var(--cipher-space-6) -
+      var(--cipher-size-control-border)
+  );
 }
 .tableSelectionCell > .tableBand {
   justify-items: center;
