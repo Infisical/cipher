@@ -2267,6 +2267,7 @@ td.tableSelectionCell {
 .nativeTableContainer[data-raised] > table > thead {
   --cipher-paper: var(--cipher-table-raised-head);
   --cipher-line-soft: var(--cipher-table-raised-head-rule);
+  --cipher-muted: var(--cipher-table-raised-head-muted);
 }
 @media (hover: hover) {
   .nativeTableContainer[data-scrolling] > .nativeTable::after {

@@ -180,6 +180,7 @@
   --cipher-table-raised: var(--cipher-surface);
   --cipher-table-raised-head: var(--cipher-paper);
   --cipher-table-raised-head-rule: var(--cipher-line-soft);
+  --cipher-table-raised-head-muted: var(--cipher-muted);
   --cipher-tint: #efede8;
   --cipher-well: var(--cipher-paper);
   --cipher-row-done: var(--cipher-paper);
@@ -457,6 +458,7 @@
   --cipher-table-raised: #1a1b1e;
   --cipher-table-raised-head: #232427;
   --cipher-table-raised-head-rule: var(--cipher-line);
+  --cipher-table-raised-head-muted: #8b8b8b;
   --cipher-tint: #1e1f22;
   --cipher-well: var(--cipher-tint);
   --cipher-row-done: var(--cipher-surface);
