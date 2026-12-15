@@ -2738,6 +2738,10 @@
         "module": "table/valign"
       },
       {
+        "title": "Two-line rows with leading media",
+        "module": "table/two-line-rows"
+      },
+      {
         "title": "Virtual scrolling with a secondary line",
         "module": "table/virtual-secondary"
       },

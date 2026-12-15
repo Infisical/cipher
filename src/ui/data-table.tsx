@@ -64,8 +64,18 @@ export interface DataTableColumn<Row> {
   wrap?: boolean | 2;
   /** Badges or icons right after the value, such as a status badge or a description tooltip. The value truncates before they do; at the narrowest widths, once the value is down to 12 characters, a badge that no longer fits hides whole. */
   badges?: (row: Row, index: number) => React.ReactNode;
-  /** A muted second line under the cell's value, such as an email under a name or a key under a label. */
+  /**
+   * A muted second line under the cell's value, such as an email under a name or a key under a label.
+   * Every row of the table then takes the two-line height (size-row-two-line), including rows where
+   * this returns nothing, unless a column wraps or the table sets rowHeight.
+   */
   secondary?: (row: Row, index: number) => React.ReactNode;
+  /**
+   * A leading icon, logo or avatar before the cell's value. It centers on the row, between the value
+   * and its secondary line. In a column that wraps it stays on the first line instead, so it keeps
+   * its place as the text grows.
+   */
+  media?: (row: Row, index: number) => React.ReactNode;
   /** The column's cell in a summary row under the body, such as a total. Any column with a footer adds the row. */
   footer?: React.ReactNode;
   sortable?: boolean;
@@ -168,20 +178,6 @@ interface DataTableBaseProps<Row> {
    */
   height?: number | "fill";
   /**
-   * Renders only the rows near the visible part of whatever scrolls the table: its own window with
-   * height, otherwise the scroll area or page around it. Unset, a table of more than 100 rows is
-   * windowed and looks the same as before: rows keep their own heights, groups and tree rows are
-   * windowed too, and a row the user pressed or focused stays mounted. false renders every row. A
-   * table with reorder is never windowed.
-   *
-   * true windows at any size and lays rows out at one uniform height. Without height the table
-   * then flows with the page, its header sticks to the top of the page's scroll area, and
-   * horizontal overflow is clipped, so size the columns to fit. Groups ignore true and follow the
-   * default.
-   */
-  virtual?: boolean;
-  rowHeight?: number;
-  /**
    * A quiet "Show more" at the end of the footer. In a framed Card with footerPlacement="frame" and no
    * footer of its own, the footer moves into the card's frame band; anywhere else it is the table's own.
    */
@@ -263,6 +259,45 @@ export type DataTableProps<Row> = DataTableBaseProps<Row> &
         /** Rows under full-width group header rows, one tbody per group. Groups with no rows are not drawn. */
         groups: readonly DataTableGroup<Row>[];
         rows?: never;
+      }
+  ) &
+  (
+    | {
+        /**
+         * Renders only the rows near the visible part of whatever scrolls the table: its own window with
+         * height, otherwise the scroll area or page around it. Unset, a table of more than 100 rows is
+         * windowed and looks the same as before: rows keep their own heights, groups and tree rows are
+         * windowed too, and a row the user pressed or focused stays mounted. false renders every row. A
+         * table with reorder is never windowed.
+         *
+         * true windows at any size and lays rows out at one uniform height. Without height the table
+         * then flows with the page, its header sticks to the top of the page's scroll area, and
+         * horizontal overflow is clipped, so size the columns to fit. Groups ignore true and follow the
+         * default.
+         */
+        virtual: true;
+        /**
+         * The row height virtual rows are laid out at, for a virtual table whose rows are not the default
+         * height. Leave it unset otherwise: rows are size-row tall, or size-row-two-line when a column has
+         * a secondary line.
+         */
+        rowHeight?: number;
+      }
+    | {
+        /**
+         * Renders only the rows near the visible part of whatever scrolls the table: its own window with
+         * height, otherwise the scroll area or page around it. Unset, a table of more than 100 rows is
+         * windowed and looks the same as before: rows keep their own heights, groups and tree rows are
+         * windowed too, and a row the user pressed or focused stays mounted. false renders every row. A
+         * table with reorder is never windowed.
+         *
+         * true windows at any size and lays rows out at one uniform height. Without height the table
+         * then flows with the page, its header sticks to the top of the page's scroll area, and
+         * horizontal overflow is clipped, so size the columns to fit. Groups ignore true and follow the
+         * default.
+         */
+        virtual?: boolean;
+        rowHeight?: never;
       }
   );
 export function DataTable<Row>({
@@ -373,6 +408,10 @@ export function DataTable<Row>({
   const [focusRow, setFocusRow] = React.useState<number | null>(null);
   const focusPending = React.useRef(false);
   const [tokenRowHeight, setTokenRowHeight] = React.useState<number>();
+  const twoLine =
+    !stacked &&
+    allColumns.some((column) => column.secondary) &&
+    !allColumns.some((column) => column.wrap);
   const requestedRowHeight = rowHeight ?? tokenRowHeight;
   const [measuredRow, setMeasuredRow] = React.useState({
     requested: requestedRowHeight,
@@ -527,9 +566,13 @@ export function DataTable<Row>({
   }, [fill]);
   React.useLayoutEffect(() => {
     if (rowHeight !== undefined || !scroll.current) return;
-    const token = parseFloat(getComputedStyle(scroll.current).getPropertyValue("--cipher-size-row"));
+    const token = parseFloat(
+      getComputedStyle(scroll.current).getPropertyValue(
+        twoLine ? "--cipher-size-row-two-line" : "--cipher-size-row"
+      )
+    );
     if (token > 0) setTokenRowHeight(token);
-  }, [rowHeight]);
+  }, [rowHeight, twoLine]);
   React.useLayoutEffect(() => {
     const container = scroll.current;
     if (!container || stacked || !windowed || !requestedRowHeight || !effectiveRowHeight) return;
@@ -1176,6 +1219,7 @@ export function DataTable<Row>({
           const badges =
             plain && column.badges ? (column.badges(row, position) ?? null) : undefined;
           const secondary = plain ? column.secondary?.(row, position) : undefined;
+          const media = plain ? column.media?.(row, position) : undefined;
           const content = column.toggle ? (
             <ToggleCell
               toggle={column.toggle}
@@ -1191,6 +1235,7 @@ export function DataTable<Row>({
             <CellContent
               shrink={column.id === shrinkColumn}
               secondary={secondary}
+              media={media}
               wrap={Boolean(column.wrap)}
               maxWidth={column.maxWidth}
             >
@@ -1917,17 +1962,19 @@ function cellValue(value: React.ReactNode) {
 function CellContent({
   shrink,
   secondary,
+  media,
   wrap,
   maxWidth,
   children
 }: {
   shrink: boolean;
   secondary: React.ReactNode;
+  media?: React.ReactNode;
   wrap?: boolean;
   maxWidth?: number;
   children: React.ReactNode;
 }) {
-  const content =
+  const lines =
     secondary === undefined || secondary === null || secondary === false ? (
       children
     ) : (
@@ -1942,6 +1989,16 @@ function CellContent({
         </div>
       </div>
     );
+  const content = blank(media) ? (
+    lines
+  ) : (
+    <div className={styles.tableMediaCell} data-wrap={wrap || undefined}>
+      <span data-slot="cell-media" className={styles.tableMedia}>
+        {media}
+      </span>
+      <div className={styles.tableMediaBody}>{lines}</div>
+    </div>
+  );
   return shrink ? <div className={styles.tableShrink}>{content}</div> : content;
 }
 export function EnvMark({ present, env }: { present: boolean; env?: string }) {

@@ -1,11 +1,11 @@
 import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
 
-type Member = { id: string; name: string; email: string; role: string };
+type Member = { id: string; name: string; email?: string; role: string };
 const roles = ["Admin", "Developer", "Viewer"];
 const members: Member[] = Array.from({ length: 500 }, (_, index) => ({
   id: `member-${index}`,
   name: `Member ${index + 1}`,
-  email: `member.${index + 1}@acme.dev`,
+  email: index % 4 === 3 ? undefined : `member.${index + 1}@acme.dev`,
   role: roles[index % roles.length]
 }));
 
@@ -31,12 +31,11 @@ export default function Example() {
           getRowId={(row) => row.id}
           rowLabel={(row) => row.name}
           height={320}
-          rowHeight={56}
           virtual
         />
       </div>
       <figcaption className="text-muted-foreground text-xs">
-        {"500 members, each with an email as the secondary line"}
+        {"500 members at the two-line height, some without an email"}
       </figcaption>
     </figure>
   );

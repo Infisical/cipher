@@ -130,6 +130,7 @@
   --cipher-size-control-band: var(--cipher-size-nested-md);
   --cipher-size-nested-default: var(--cipher-size-nested-sm);
   --cipher-size-row: var(--cipher-size-control-lg);
+  --cipher-size-row-two-line: 53px;
   --cipher-size-target-row: var(--cipher-size-nested-md);
   --cipher-size-row-action-step: calc(var(--cipher-size-target-row) + var(--cipher-space-row-actions-gap));
   --cipher-size-glyph: var(--cipher-size-icon);
