@@ -1650,6 +1650,15 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
 .tableMediaCell[data-wrap] {
   align-items: flex-start;
 }
+.tableMediaCell[data-align="end"] {
+  justify-content: flex-end;
+}
+.tableMediaCell[data-align="center"] {
+  justify-content: center;
+}
+.tableMediaCell:is([data-align="end"], [data-align="center"]) > .tableMediaBody {
+  flex: 0 1 auto;
+}
 .tableMediaCell[data-wrap] > .tableMedia {
   min-height: 1lh;
 }

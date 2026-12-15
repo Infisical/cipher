@@ -1236,6 +1236,7 @@ export function DataTable<Row>({
               shrink={column.id === shrinkColumn}
               secondary={secondary}
               media={media}
+              align={column.align}
               wrap={Boolean(column.wrap)}
               maxWidth={column.maxWidth}
             >
@@ -1259,7 +1260,8 @@ export function DataTable<Row>({
             !edit &&
             blank(value) &&
             blank(badges) &&
-            blank(secondary)
+            blank(secondary) &&
+            blank(media)
           )
             return null;
           return (
@@ -1963,6 +1965,7 @@ function CellContent({
   shrink,
   secondary,
   media,
+  align,
   wrap,
   maxWidth,
   children
@@ -1970,6 +1973,7 @@ function CellContent({
   shrink: boolean;
   secondary: React.ReactNode;
   media?: React.ReactNode;
+  align?: DataTableColumn<unknown>["align"];
   wrap?: boolean;
   maxWidth?: number;
   children: React.ReactNode;
@@ -1992,7 +1996,7 @@ function CellContent({
   const content = blank(media) ? (
     lines
   ) : (
-    <div className={styles.tableMediaCell} data-wrap={wrap || undefined}>
+    <div className={styles.tableMediaCell} data-wrap={wrap || undefined} data-align={align}>
       <span data-slot="cell-media" className={styles.tableMedia}>
         {media}
       </span>
