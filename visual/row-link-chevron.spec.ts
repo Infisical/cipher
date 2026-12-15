@@ -48,7 +48,7 @@ test("a row button covers its row with the default cursor and shows its glyph on
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
-test("a row link that opens a panel stays a link with the default cursor and the panel glyph", async ({
+test("a row link that opens a panel stays a link with the default cursor and the expand glyph", async ({
   page
 }) => {
   await page.goto("visual.html?page=row-link&theme=light");

@@ -94,7 +94,7 @@ export default function Example() {
       />
       <figcaption className="text-muted-foreground text-xs">
         {
-          "Rows open a sheet over the page: default cursor, and a panel glyph after the name on hover or keyboard focus. The last row has nothing to open"
+          "Rows open a sheet over the page: default cursor, and an expand glyph after the name on hover or keyboard focus. The last row has nothing to open"
         }
       </figcaption>
       <UI.Sheet open={opened !== null} onOpenChange={(open) => !open && setOpened(null)}>

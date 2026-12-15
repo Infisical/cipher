@@ -19,7 +19,7 @@ function RowLink({
 }: CipherLinkProps & {
   disabled?: boolean;
   chevron?: boolean;
-  /** What following the link shows. "panel" is for a link whose URL opens a sheet or dialog over the current page, such as a search param the page reads: it stays a link, so it opens in a new tab and can be copied, but the row keeps the default cursor and shows the panel glyph in place of the chevron, as a RowButton does. */
+  /** What following the link shows. "panel" is for a link whose URL opens a sheet or dialog over the current page, such as a search param the page reads: it stays a link, so it opens in a new tab and can be copied, but the row keeps the default cursor and shows the expand glyph in place of the chevron, as a RowButton does. */
   opens?: "page" | "panel";
 }) {
   const off = disabled ?? (props.link as { disabled?: boolean }).disabled;
@@ -31,7 +31,7 @@ function RowLink({
     <>
       {labelled && <span className={styles.label}>{children}</span>}
       {panel ? (
-        <Icon name="panel-right" className={styles.chevron} data-row-button-glyph="" />
+        <Icon name="expand" className={styles.chevron} data-row-button-glyph="" />
       ) : (
         <Icon name="chev-right" className={styles.chevron} data-row-link-chevron="" />
       )}
@@ -111,7 +111,7 @@ function CellLink({
 
 /**
  * The named button of a row that opens a sheet or dialog over the page. Its click target covers the
- * table row, as a RowLink's does, with the default cursor and a panel glyph after the label on row hover
+ * table row, as a RowLink's does, with the default cursor and an expand glyph after the label on row hover
  * and keyboard focus, so it never reads as navigation. Use RowLink for a row that opens a page.
  */
 function RowButton({
@@ -144,7 +144,7 @@ function RowButton({
       {...props}
     >
       <span className={styles.label}>{children}</span>
-      {glyph && <Icon name="panel-right" className={styles.chevron} data-row-button-glyph="" />}
+      {glyph && <Icon name="expand" className={styles.chevron} data-row-button-glyph="" />}
     </button>
   );
 }

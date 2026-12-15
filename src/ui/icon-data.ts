@@ -695,21 +695,29 @@ export const iconShapes = {
       }
     }
   ],
-  "panel-right": [
+  expand: [
     {
-      tag: "rect",
+      tag: "path",
       attributes: {
-        x: "3.5",
-        y: "4.5",
-        width: "17",
-        height: "15",
-        rx: "1.5"
+        d: "M14 5h5v5"
       }
     },
     {
       tag: "path",
       attributes: {
-        d: "M14.5 4.5v15"
+        d: "M10 19H5v-5"
+      }
+    },
+    {
+      tag: "path",
+      attributes: {
+        d: "M19 5l-6 6"
+      }
+    },
+    {
+      tag: "path",
+      attributes: {
+        d: "M5 19l6-6"
       }
     }
   ],
