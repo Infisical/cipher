@@ -179,12 +179,12 @@
   --cipher-paper: #f5f3ee;
   --cipher-table-raised: var(--cipher-surface);
   --cipher-table-raised-head: var(--cipher-paper);
-  --cipher-tint: #faf8f3;
+  --cipher-tint: #efede8;
   --cipher-well: var(--cipher-paper);
   --cipher-row-done: var(--cipher-paper);
   --cipher-row-done-card: color-mix(in oklab, var(--cipher-tint) 50%, transparent);
   --cipher-row-done-divided: color-mix(in oklab, var(--cipher-mix-ink) 4%, transparent);
-  --cipher-select: #efede8;
+  --cipher-select: #eae8e3;
   --cipher-table-row-expanded: var(--cipher-select);
   --cipher-line-soft: #e1dfda;
   --cipher-badge-soft: var(--cipher-paper);
@@ -197,7 +197,7 @@
   --cipher-ink: #2a2926;
   --cipher-title: var(--cipher-black);
   --cipher-heading: #1b1a17;
-  --cipher-placeholder: #8b8981;
+  --cipher-placeholder: #7f7d77;
   --cipher-sheet: #fcfaf5;
   --cipher-mix-ink: #2d281c;
   --cipher-on-ink: var(--cipher-white);
@@ -308,7 +308,7 @@
   --cipher-current-mix: 5.5%;
   --cipher-sidebar-hover-mix: 8%;
   --cipher-sidebar-current-mix: 12%;
-  --cipher-selected-mix: 26%;
+  --cipher-selected-mix: 36%;
   --cipher-hover: color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-hover-mix), transparent);
   --cipher-press: color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-press-mix), transparent);
   --cipher-chip: color-mix(in oklab, var(--cipher-mix-ink) 8%, transparent);
