@@ -2008,12 +2008,9 @@ tbody > .nativeTableRow {
 .tableScroll:not([data-virtual]) td:is([data-wrap], [data-secondary])[data-valign="top"] > .tableBand {
   min-height: 1lh;
 }
-/* Rows of a two-line table never grow, so a top-aligned cell there sits where a centered one does. */
-.tableScroll[data-two-line] .nativeTableCell[data-valign="top"] {
-  vertical-align: middle;
-}
+/* In a two-line table the band is already two lines tall, so a top-aligned cell keeps the plain cell padding. */
 .tableScroll[data-two-line]:not([data-virtual]) td[data-secondary][data-valign="top"] {
-  padding-top: 0;
+  padding-top: var(--cipher-space-6);
 }
 .tableScroll[data-two-line]:not([data-virtual]) td[data-secondary][data-valign="top"] > .tableBand {
   min-height: calc(
