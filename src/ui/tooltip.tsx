@@ -730,7 +730,7 @@ function forwardToStretchedLink(event: React.MouseEvent<HTMLElement>) {
   if (control && trigger.contains(control)) return;
   const link = trigger
     .closest(stretchedHost)
-    ?.querySelector<HTMLElement>('[data-row-link], a[data-slot="card-link"]');
+    ?.querySelector<HTMLElement>('[data-row-link], [data-row-button], a[data-slot="card-link"]');
   if (!link || trigger.contains(link) || link.contains(trigger)) return;
   const selection = window.getSelection();
   if (selection && !selection.isCollapsed && trigger.contains(selection.anchorNode)) return;

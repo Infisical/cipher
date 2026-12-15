@@ -12,8 +12,10 @@ import {
 } from "../lib/row-description";
 import {
   CellLinkContext,
+  RowButtonContext,
   StretchedLinkContext,
   useCellLinkHost,
+  useRowButtonHost,
   useStretchedLinkHost
 } from "../lib/stretched-link";
 import { ROW_WINDOW_THRESHOLD, useRowWindow } from "../lib/row-window";
@@ -464,6 +466,7 @@ function TableRow({
   });
   const [containsFocus, reportContains] = usePresenceCount();
   const [hasLink, reportLink] = useStretchedLinkHost();
+  const [hasButton, reportButton] = useRowButtonHost();
   const [descriptions, describe] = useRowDescriptionHost(
     onClick !== undefined && props.tabIndex !== undefined && props.tabIndex >= 0
   );
@@ -512,44 +515,47 @@ function TableRow({
   return (
     <RowFocusContext value={reportContains}>
       <StretchedLinkContext value={reportLink}>
-        <RowDescriptionContext value={describe}>
-          <tr
-            ref={setRef}
-            data-slot="table-row"
-            data-row-item={item?.key}
-            aria-rowindex={item?.rowIndex}
-            data-focused={focused || undefined}
-            data-expanded={expanded || undefined}
-            data-tone={tone}
-            data-contains-focus={containsFocus || undefined}
-            data-stretched-link={hasLink || undefined}
-            aria-describedby={[describedBy, ...descriptions].filter(Boolean).join(" ") || undefined}
-            className={cn(
-              "border-b border-[color:var(--cipher-line-soft)] transition-colors duration-(--cipher-duration-fast)",
-              styles.nativeTableRow,
-              className
-            )}
-            onClick={
-              onClick &&
-              ((event) => {
-                if (activatesRow(event)) onClick(event);
-              })
-            }
-            onFocus={(event) => {
-              onFocus?.(event);
-              if (event.target === event.currentTarget && keyboardModality())
-                event.currentTarget.setAttribute("data-focus-ring", "");
-            }}
-            onBlur={(event) => {
-              onBlur?.(event);
-              if (event.target === event.currentTarget)
-                event.currentTarget.removeAttribute("data-focus-ring");
-            }}
-            {...props}
-          >
-            {children}
-          </tr>
-        </RowDescriptionContext>
+        <RowButtonContext value={reportButton}>
+          <RowDescriptionContext value={describe}>
+            <tr
+              ref={setRef}
+              data-slot="table-row"
+              data-row-item={item?.key}
+              aria-rowindex={item?.rowIndex}
+              data-focused={focused || undefined}
+              data-expanded={expanded || undefined}
+              data-tone={tone}
+              data-contains-focus={containsFocus || undefined}
+              data-stretched-link={hasLink || undefined}
+              data-row-button-host={hasButton || undefined}
+              aria-describedby={[describedBy, ...descriptions].filter(Boolean).join(" ") || undefined}
+              className={cn(
+                "border-b border-[color:var(--cipher-line-soft)] transition-colors duration-(--cipher-duration-fast)",
+                styles.nativeTableRow,
+                className
+              )}
+              onClick={
+                onClick &&
+                ((event) => {
+                  if (activatesRow(event)) onClick(event);
+                })
+              }
+              onFocus={(event) => {
+                onFocus?.(event);
+                if (event.target === event.currentTarget && keyboardModality())
+                  event.currentTarget.setAttribute("data-focus-ring", "");
+              }}
+              onBlur={(event) => {
+                onBlur?.(event);
+                if (event.target === event.currentTarget)
+                  event.currentTarget.removeAttribute("data-focus-ring");
+              }}
+              {...props}
+            >
+              {children}
+            </tr>
+          </RowDescriptionContext>
+        </RowButtonContext>
       </StretchedLinkContext>
     </RowFocusContext>
   );

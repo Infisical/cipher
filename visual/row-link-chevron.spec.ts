@@ -22,3 +22,24 @@ test("a row link's chevron shows on row hover and keyboard focus without moving 
   await link.focus();
   await expect(chevron).toHaveCSS("opacity", "1");
 });
+
+test("a row button covers its row with the default cursor and shows its glyph on hover and focus", async ({
+  page
+}) => {
+  await page.goto("visual.html?page=row-link&theme=light");
+  await expect(page.locator("[data-visual-loading]")).toHaveCount(0, { timeout: 30_000 });
+  const row = page.locator('[data-example="row-link/row-button"] tbody tr').first();
+  const button = row.locator("[data-row-button]");
+  const glyph = row.locator("[data-row-button-glyph]");
+  if (await page.evaluate(() => matchMedia("(hover: none)").matches)) return;
+
+  await expect(glyph).toHaveCSS("opacity", "0");
+  await expect(row).toHaveCSS("cursor", "default");
+  await row.hover({ position: { x: 300, y: 10 } });
+  await expect(glyph).toHaveCSS("opacity", "1");
+  await page.mouse.move(0, 0);
+  await button.focus();
+  await expect(glyph).toHaveCSS("opacity", "1");
+  await row.click({ position: { x: 300, y: 10 } });
+  await expect(page.getByRole("dialog")).toBeVisible();
+});

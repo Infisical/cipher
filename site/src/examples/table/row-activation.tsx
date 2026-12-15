@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from "@infisical/cipher/ui/dropdown-menu";
+import { RowButton } from "@infisical/cipher/ui/row-link";
 import { toast } from "@infisical/cipher/ui/sonner";
 import {
   RowActions,
@@ -40,14 +41,11 @@ export default function RowActivation() {
       primary: true,
       grow: true,
       text: (row) => row.cn,
-      render: (row) =>
-        row.pending ? (
-          row.cn
-        ) : (
-          <Button variant="link" underline="hover" onClick={() => open(row)}>
-            {row.cn}
-          </Button>
-        )
+      render: (row) => (
+        <RowButton disabled={row.pending} onClick={() => open(row)}>
+          {row.cn}
+        </RowButton>
+      )
     },
     { id: "serial", header: "Serial", width: 136, render: (row) => row.serial },
     { id: "expires", header: "Expires", width: 120, render: (row) => row.expires },
@@ -84,12 +82,10 @@ export default function RowActivation() {
             selectable
             selectedIds={selected}
             onSelectionChange={setSelected}
-            onRowActivate={open}
-            isRowActivatable={(row) => !row.pending}
           />
         </div>
         <figcaption className="text-muted-foreground text-xs">
-          {"Whole row opens the certificate; pending requests don't open"}
+          {"A RowButton opens the certificate from anywhere on its row; pending requests don't open"}
         </figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">

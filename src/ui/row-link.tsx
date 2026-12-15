@@ -1,5 +1,7 @@
+import type * as React from "react";
+
 import { CipherLink, type CipherLinkProps } from "../lib/link";
-import { useCellLink, useStretchedLink } from "../lib/stretched-link";
+import { useCellLink, useRowButton, useStretchedLink } from "../lib/stretched-link";
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
 
@@ -97,4 +99,44 @@ function CellLink({
   );
 }
 
-export { CellLink, RowLink };
+/**
+ * The named button of a row that opens a sheet or dialog over the page. Its click target covers the
+ * table row, as a RowLink's does, with the default cursor and a panel glyph after the label on row hover
+ * and keyboard focus, so it never reads as navigation. Use RowLink for a row that opens a page.
+ */
+function RowButton({
+  className,
+  disabled,
+  glyph = true,
+  children,
+  ref,
+  ...props
+}: Omit<React.ComponentProps<"button">, "type"> & {
+  /** Renders the label as plain text: the row has nothing to open for this viewer. */
+  disabled?: boolean;
+  glyph?: boolean;
+}) {
+  const stretched = useStretchedLink(!disabled);
+  useRowButton(!disabled);
+  if (disabled)
+    return (
+      <span data-slot="row-button" className={cn(styles.rowLink, className)}>
+        {children}
+      </span>
+    );
+  return (
+    <button
+      ref={ref}
+      type="button"
+      data-slot="row-button"
+      data-row-button=""
+      className={cn(styles.rowLink, styles.rowButton, stretched && styles.stretched, className)}
+      {...props}
+    >
+      <span className={styles.label}>{children}</span>
+      {glyph && <Icon name="panel-right" className={styles.chevron} data-row-button-glyph="" />}
+    </button>
+  );
+}
+
+export { CellLink, RowButton, RowLink };

@@ -34,6 +34,43 @@
 :global(td)[data-wrap] .rowLink[data-chevron] {
   align-items: flex-start;
 }
+.rowButton {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--cipher-space-8);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cipher-link);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: default;
+}
+.rowButton .label {
+  text-decoration-thickness: var(--cipher-size-control-border);
+  text-underline-offset: var(--cipher-space-3);
+}
+.rowButton:focus-visible .label {
+  text-decoration-line: underline;
+}
+@media (hover: hover) {
+  .rowButton .label:hover {
+    text-decoration-line: underline;
+  }
+}
+/* The cover is part of the button, so it carries the default cursor across the whole row. */
+.rowButton.stretched::after {
+  cursor: default;
+}
+:global(tr)[data-stretched-link][data-row-button-host] {
+  cursor: default;
+}
+:global(td)[data-wrap] .rowButton {
+  align-items: flex-start;
+}
 .chevron {
   flex: none;
   width: var(--cipher-size-glyph);

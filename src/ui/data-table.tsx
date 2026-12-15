@@ -196,8 +196,9 @@ interface DataTableBaseProps<Row> {
    * uploaded and failures go to a toast.
    */
   persistentStatus?: React.ReactNode;
+  /** @deprecated Put a RowButton from ui/row-link in the primary cell: it names the action, covers the row and shows what the click does. A click or Enter on the row calls this; the row keeps the default cursor. */
   onRowActivate?: (row: Row) => void;
-  /** Rows that return false keep the default cursor, take no row focus stop, and ignore click and Enter. Defaults to every row. */
+  /** Rows that return false take no row focus stop and ignore click and Enter. Defaults to every row. */
   isRowActivatable?: (row: Row) => boolean;
   pagination?: React.ReactNode;
   loading?: boolean;
@@ -1109,7 +1110,7 @@ export function DataTable<Row>({
         onPointerLeave={(event) => {
           extra?.onPointerLeave?.(event);
           if (event.defaultPrevented) return;
-          event.currentTarget.querySelector("[data-row-link][title]")?.setAttribute("title", "");
+          event.currentTarget.querySelector(":is([data-row-link], [data-row-button])[title]")?.setAttribute("title", "");
         }}
         data-state={selected.includes(getRowId(row)) ? "selected" : undefined}
         focused={
@@ -1855,7 +1856,7 @@ function titleHoveredCell(
   const row = event.currentTarget;
   const target = event.target as Element;
   const link = row.hasAttribute("data-stretched-link")
-    ? target.closest<HTMLElement>("[data-row-link]")
+    ? target.closest<HTMLElement>("[data-row-link], [data-row-button]")
     : null;
   const cellLink = target.closest<HTMLElement>("[data-slot='cell-link']");
   const cell = link

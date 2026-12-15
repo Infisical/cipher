@@ -2110,12 +2110,16 @@
   {
     "id": "row-link",
     "title": "Row link",
-    "summary": "A typed route link whose target stretches over its table row or Card, with a disabled fallback. Outside a row or Card it is an ordinary link.",
+    "summary": "A typed route link whose target stretches over its table row or Card, with a disabled fallback. Outside a row or Card it is an ordinary link. RowButton is its counterpart for a row that opens a sheet or dialog instead of a page.",
     "group": "Navigation",
     "examples": [
       {
         "title": "DataTable rows and a Card",
         "module": "row-link/default"
+      },
+      {
+        "title": "RowButton: rows that open a sheet or dialog",
+        "module": "row-link/row-button"
       },
       {
         "title": "Cell links in a pricing matrix",
