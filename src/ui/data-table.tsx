@@ -1555,6 +1555,7 @@ export function DataTable<Row>({
       data-flow={flowing || undefined}
       data-fill={fill || undefined}
       data-stacked={stacked || undefined}
+      data-two-line={(twoLine && rowHeight === undefined) || undefined}
       style={tableStyle}
     >
       {stackBand}
