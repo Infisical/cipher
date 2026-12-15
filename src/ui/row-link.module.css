@@ -66,8 +66,10 @@
     text-decoration-line: underline;
   }
 }
-/* The cover is part of the button, so it carries the default cursor across the whole row. */
-.rowButton.stretched::after {
+/* The cover is part of the button, so it carries the default cursor across the whole row. A link that opens a panel over the page takes the same cursor. */
+.rowButton.stretched::after,
+.rowLink[data-opens="panel"],
+.rowLink[data-opens="panel"].stretched::after {
   cursor: default;
 }
 :global(tr)[data-stretched-link][data-row-button-host] {

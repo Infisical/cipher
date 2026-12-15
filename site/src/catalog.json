@@ -2122,6 +2122,10 @@
         "module": "row-link/row-button"
       },
       {
+        "title": "Links that open a sheet over the page",
+        "module": "row-link/panel-link"
+      },
+      {
         "title": "Cell links in a pricing matrix",
         "module": "row-link/cell-links"
       },

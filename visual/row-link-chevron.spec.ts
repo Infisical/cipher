@@ -47,3 +47,25 @@ test("a row button covers its row with the default cursor and shows its glyph on
   await row.click({ position: { x: 300, y: 10 } });
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+test("a row link that opens a panel stays a link with the default cursor and the panel glyph", async ({
+  page
+}) => {
+  await page.goto("visual.html?page=row-link&theme=light");
+  await expect(page.locator("[data-visual-loading]")).toHaveCount(0, { timeout: 30_000 });
+  const row = page.locator('[data-example="row-link/panel-link"] tbody tr').first();
+  const link = row.locator("a[data-row-link]");
+  const glyph = row.locator("[data-row-button-glyph]");
+  await expect(link).toHaveAttribute("href", /request=req-1/);
+  await expect(row.locator("[data-row-link-chevron]")).toHaveCount(0);
+  await expect(row).toHaveCSS("cursor", "default");
+  await expect(link).toHaveCSS("cursor", "default");
+  if (await page.evaluate(() => matchMedia("(hover: none)").matches)) return;
+
+  await expect(glyph).toHaveCSS("opacity", "0");
+  await row.hover({ position: { x: 300, y: 10 } });
+  await expect(glyph).toHaveCSS("opacity", "1");
+  expect(await link.evaluate((element) => getComputedStyle(element, "::after").cursor)).toBe(
+    "default"
+  );
+});

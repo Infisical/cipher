@@ -11,6 +11,7 @@ function RowLink({
   className,
   disabled,
   chevron = true,
+  opens = "page",
   title,
   children,
   ref,
@@ -18,14 +19,22 @@ function RowLink({
 }: CipherLinkProps & {
   disabled?: boolean;
   chevron?: boolean;
+  /** What following the link shows. "panel" is for a link whose URL opens a sheet or dialog over the current page, such as a search param the page reads: it stays a link, so it opens in a new tab and can be copied, but the row keeps the default cursor and shows the panel glyph in place of the chevron, as a RowButton does. */
+  opens?: "page" | "panel";
 }) {
   const off = disabled ?? (props.link as { disabled?: boolean }).disabled;
+  const panel = opens === "panel";
   const stretched = useStretchedLink(!off);
+  useRowButton(panel && !off);
   const labelled = children != null && children !== false && children !== "";
   const content = chevron ? (
     <>
       {labelled && <span className={styles.label}>{children}</span>}
-      <Icon name="chev-right" className={styles.chevron} data-row-link-chevron="" />
+      {panel ? (
+        <Icon name="panel-right" className={styles.chevron} data-row-button-glyph="" />
+      ) : (
+        <Icon name="chev-right" className={styles.chevron} data-row-link-chevron="" />
+      )}
     </>
   ) : (
     children
@@ -51,6 +60,7 @@ function RowLink({
       data-slot="row-link"
       data-row-link=""
       data-chevron={chevron || undefined}
+      data-opens={panel ? "panel" : undefined}
       className={cn(styles.rowLink, stretched && styles.stretched, className)}
       {...props}
     >
