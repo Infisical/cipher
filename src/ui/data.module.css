@@ -2252,10 +2252,21 @@ td.tableSelectionCell {
 :where(.nativeTableContainer[data-head-stuck] > table > thead > tr > th) {
   box-shadow: var(--cipher-drop-edge);
 }
+/* Set on every scope, not matched by descendant, so a Light scope nested in a Dark one keeps paper. */
+:global(.cipher) {
+  --cipher-table-raised-paper: var(--cipher-paper);
+}
+:global(.cipher[data-scheme="dark"]) {
+  --cipher-table-raised-paper: var(--cipher-table-raised);
+}
 .nativeTableContainer[data-raised] {
   --cipher-surface: var(--cipher-table-raised);
-  --cipher-paper: var(--cipher-table-raised-head);
+  --cipher-paper: var(--cipher-table-raised-paper);
   background-color: var(--cipher-table-raised);
+}
+.nativeTableContainer[data-raised] > table > thead {
+  --cipher-paper: var(--cipher-table-raised-head);
+  --cipher-line-soft: var(--cipher-table-raised-head-rule);
 }
 @media (hover: hover) {
   .nativeTableContainer[data-scrolling] > .nativeTable::after {
