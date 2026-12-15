@@ -85,7 +85,7 @@ export function NameLine({
             props.title === undefined
               ? (event) => {
                   const name = event.currentTarget;
-                  if (!(name.querySelector("[data-row-link]") && name.closest("[data-stretched-link]")))
+                  if (!(name.querySelector("[data-row-link], [data-row-button]") && name.closest("[data-stretched-link]")))
                     titleIfClamped(name);
                 }
               : undefined

@@ -19,6 +19,17 @@ export function useStretchedLink(active: boolean) {
   return report !== null;
 }
 
+const RowButtonContext = React.createContext<PresenceReport | null>(null);
+
+/** A table row covered by its own RowButton, which acts in place, so the row keeps the default cursor. */
+export function useRowButtonHost() {
+  return usePresenceCount();
+}
+
+export function useRowButton(active: boolean) {
+  useReportPresence(React.useContext(RowButtonContext), active);
+}
+
 const CellLinkContext = React.createContext<PresenceReport | null>(null);
 
 /** A table cell whose own CellLink covers it, without making the row clickable. */
@@ -30,4 +41,4 @@ export function useCellLink(active: boolean) {
   useReportPresence(React.useContext(CellLinkContext), active);
 }
 
-export { CellLinkContext, StretchedLinkContext };
+export { CellLinkContext, RowButtonContext, StretchedLinkContext };

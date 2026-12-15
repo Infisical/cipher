@@ -1263,7 +1263,7 @@ button.rowTitle::after {
   border-inline-end-width: var(--cipher-size-focus-ring);
 }
 /* A row that clips its RowLink cover (row-link.module.css) draws the link's ring with inset shadows over the cell's own (drop, pinned edge and frame cover): positioning the cells would shrink the cover to one cell. A stacked row is a grid, which contains the cover, so it keeps the link's own ring. */
-.nativeTableRow[data-clip-overlay]:not([data-stacked] *):has([data-row-link]:focus-visible) > :is(td, th) {
+.nativeTableRow[data-clip-overlay]:not([data-stacked] *):has(:is([data-row-link], [data-row-button]):focus-visible) > :is(td, th) {
   --cipher-row-ring-edges:
     inset 0 var(--cipher-size-focus-ring) 0 var(--cipher-ink),
     inset 0 calc(-1 * var(--cipher-size-focus-ring)) 0 var(--cipher-ink);
@@ -1272,27 +1272,24 @@ button.rowTitle::after {
     var(--cipher-pin-frame, 0 0 transparent);
   box-shadow: var(--cipher-row-ring-edges), var(--cipher-row-cell-shadows);
 }
-.nativeTableRow[data-clip-overlay]:not([data-stacked] *):has([data-row-link]:focus-visible) > :is(td, th):first-child {
+.nativeTableRow[data-clip-overlay]:not([data-stacked] *):has(:is([data-row-link], [data-row-button]):focus-visible) > :is(td, th):first-child {
   box-shadow:
     var(--cipher-row-ring-edges),
     inset var(--cipher-size-focus-ring) 0 0 var(--cipher-ink),
     var(--cipher-row-cell-shadows);
 }
-.nativeTableRow[data-clip-overlay]:not([data-stacked] *):has([data-row-link]:focus-visible) > :is(td, th):last-child {
+.nativeTableRow[data-clip-overlay]:not([data-stacked] *):has(:is([data-row-link], [data-row-button]):focus-visible) > :is(td, th):last-child {
   box-shadow:
     var(--cipher-row-ring-edges),
     inset calc(-1 * var(--cipher-size-focus-ring)) 0 0 var(--cipher-ink),
     var(--cipher-row-cell-shadows);
 }
-.nativeTableRow[data-clip-overlay]:not([data-stacked] *):has([data-row-link]:focus-visible) > :is(td, th):only-child {
+.nativeTableRow[data-clip-overlay]:not([data-stacked] *):has(:is([data-row-link], [data-row-button]):focus-visible) > :is(td, th):only-child {
   box-shadow:
     var(--cipher-row-ring-edges),
     inset var(--cipher-size-focus-ring) 0 0 var(--cipher-ink),
     inset calc(-1 * var(--cipher-size-focus-ring)) 0 0 var(--cipher-ink),
     var(--cipher-row-cell-shadows);
-}
-.tableScroll tbody tr[data-activatable] {
-  cursor: pointer;
 }
 tbody > .nativeTableRow[data-loading] {
   background: none;

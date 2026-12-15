@@ -695,6 +695,32 @@ export const iconShapes = {
       }
     }
   ],
+  expand: [
+    {
+      tag: "path",
+      attributes: {
+        d: "M14 5h5v5"
+      }
+    },
+    {
+      tag: "path",
+      attributes: {
+        d: "M10 19H5v-5"
+      }
+    },
+    {
+      tag: "path",
+      attributes: {
+        d: "M19 5l-6 6"
+      }
+    },
+    {
+      tag: "path",
+      attributes: {
+        d: "M5 19l6-6"
+      }
+    }
+  ],
   "user-plus": [
     {
       tag: "circle",
