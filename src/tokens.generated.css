@@ -171,7 +171,7 @@
   --cipher-surface: var(--cipher-white);
   --cipher-pop: var(--cipher-surface);
   --cipher-pop-line: var(--cipher-line-soft);
-  --cipher-inset: #fbf9f4;
+  --cipher-inset: #f9f9f9;
   --cipher-sidebar: var(--cipher-paper);
   --cipher-sidebar-label: var(--cipher-muted);
   --cipher-chrome-fg: var(--cipher-ink);
