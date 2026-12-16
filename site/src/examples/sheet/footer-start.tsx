@@ -40,7 +40,7 @@ export default function Example() {
             }
           >
             <UI.SheetClose asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button variant="ghost">Cancel</Button>
             </UI.SheetClose>
             {step === 1 ? (
               <Button onClick={() => setStep(2)}>Continue</Button>

@@ -435,7 +435,7 @@ function SensitiveEditorSession({
             <>
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 disabledReason={saving ? "Wait for the save to finish" : undefined}
                 onClick={() => {
                   setDraft(null);

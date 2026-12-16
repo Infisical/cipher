@@ -134,7 +134,7 @@ const AccountSheet = ({
         </UI.SheetBody>
         <UI.SheetFooter>
           <UI.SheetClose asChild>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="ghost">Cancel</Button>
           </UI.SheetClose>
           <Button>Save</Button>
         </UI.SheetFooter>

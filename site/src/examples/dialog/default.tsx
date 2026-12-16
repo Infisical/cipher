@@ -31,7 +31,7 @@ export default function Example() {
               </Field>
               <UI.DialogFooter>
                 <UI.DialogClose asChild>
-                  <Button variant="outline">Cancel</Button>
+                  <Button variant="ghost">Cancel</Button>
                 </UI.DialogClose>
                 <Button type="submit">Save changes</Button>
               </UI.DialogFooter>

@@ -463,7 +463,7 @@ AlertDialogAction.displayName = "AlertDialogAction";
 
 function AlertDialogCancel({
   className,
-  variant = "outline",
+  variant = "ghost",
   size = "default",
   asChild,
   disabled,

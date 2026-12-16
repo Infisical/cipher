@@ -814,7 +814,7 @@ export function Combobox({
               </React.Fragment>
               <DialogFooter>
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   disabledReason={formPending ? "Wait for the create to finish" : undefined}
                   onClick={guard.requestDiscard}
                 >

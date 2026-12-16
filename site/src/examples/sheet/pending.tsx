@@ -67,7 +67,7 @@ export default function Example() {
                 Save Changes
               </Button>
               <UI.SheetClose asChild>
-                <Button variant="outline">Cancel</Button>
+                <Button variant="ghost">Cancel</Button>
               </UI.SheetClose>
             </UI.SheetFooter>
           </UI.SheetContent>

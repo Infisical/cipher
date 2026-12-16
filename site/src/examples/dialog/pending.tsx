@@ -62,7 +62,7 @@ export default function Example() {
             </form>
             <UI.DialogFooter>
               <UI.DialogClose asChild>
-                <Button variant="outline">Cancel</Button>
+                <Button variant="ghost">Cancel</Button>
               </UI.DialogClose>
               <Button type="submit" form={formId} loading={saving} disabled={draft === saved}>
                 Save Changes

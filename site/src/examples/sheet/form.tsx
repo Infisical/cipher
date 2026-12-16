@@ -74,7 +74,7 @@ export default function Example() {
               <UI.SheetFooter>
                 <Button type="submit">Save identity</Button>
                 <UI.SheetClose asChild>
-                  <Button variant="outline">Cancel</Button>
+                  <Button variant="ghost">Cancel</Button>
                 </UI.SheetClose>
               </UI.SheetFooter>
             </form>
