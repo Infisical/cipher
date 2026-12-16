@@ -2,7 +2,6 @@
 
 import * as React from "react";
 
-import { assignRef } from "../lib/descendant-flags";
 import { isDev } from "../lib/dev";
 import { keyboardModality } from "../lib/input-modality";
 import { type PresenceReport, usePresenceCount, useReportPresence } from "../lib/presence-count";
@@ -679,9 +678,19 @@ function useCellPin<T extends HTMLTableCellElement>(
   const auto = Boolean(selection) && pin === undefined;
   const [leading, setLeading] = React.useState(true);
   const setRef = React.useCallback(
-    (element: T | null) => {
-      assignRef(ref, element);
-      if (element && auto) setLeading(element.previousElementSibling === null);
+    (element: T) => {
+      if (auto) setLeading(element.previousElementSibling === null);
+      if (typeof ref === "function") {
+        const cleanup = ref(element);
+        return () => {
+          if (typeof cleanup === "function") cleanup();
+          else ref(null);
+        };
+      }
+      if (ref) ref.current = element;
+      return () => {
+        if (ref) ref.current = null;
+      };
     },
     [ref, auto]
   );
