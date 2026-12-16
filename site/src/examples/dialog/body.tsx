@@ -46,7 +46,7 @@ export default function Example() {
           </UI.DialogBody>
           <UI.DialogFooter>
             <UI.DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button variant="ghost">Cancel</Button>
             </UI.DialogClose>
             <Button>Add environment</Button>
           </UI.DialogFooter>

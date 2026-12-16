@@ -270,7 +270,7 @@ function DateRangePanel({
                   Clear
                 </Button>
               ) : null}
-              <Button variant="outline" size="sm" onClick={onClose}>
+              <Button variant="ghost" size="sm" onClick={onClose}>
                 Cancel
               </Button>
               <Button

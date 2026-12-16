@@ -25,7 +25,7 @@ export default function Example() {
           </UI.DialogHeader>
           <UI.DialogFooter>
             <UI.DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button variant="ghost">Cancel</Button>
             </UI.DialogClose>
             <Button>Add member</Button>
           </UI.DialogFooter>

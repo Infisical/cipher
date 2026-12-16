@@ -40,7 +40,7 @@ export default function Example() {
             </Field>
             <UI.DialogFooter>
               <UI.DialogClose asChild>
-                <Button variant="outline">Cancel</Button>
+                <Button variant="ghost">Cancel</Button>
               </UI.DialogClose>
               <Button>Save</Button>
             </UI.DialogFooter>
@@ -64,7 +64,7 @@ export default function Example() {
             </div>
             <UI.DialogFooter>
               <UI.DialogClose asChild>
-                <Button variant="outline">Cancel</Button>
+                <Button variant="ghost">Cancel</Button>
               </UI.DialogClose>
               <Button>Connect</Button>
             </UI.DialogFooter>
@@ -87,7 +87,7 @@ export default function Example() {
             />
             <UI.DialogFooter>
               <UI.DialogClose asChild>
-                <Button variant="outline">Cancel</Button>
+                <Button variant="ghost">Cancel</Button>
               </UI.DialogClose>
               <Button>Import</Button>
             </UI.DialogFooter>

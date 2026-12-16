@@ -135,7 +135,7 @@ const AddColumn = ({
             <span id={`${nameId}-nullable`}>Nullable</span>
           </span>
           <div className={styles.gridAddActions}>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <Button type="submit" disabledReason={name.trim() ? undefined : "Enter a column name"}>
@@ -898,7 +898,7 @@ export function DataGrid<Row>({
         <div className={styles.actions}>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             disabledReason={busy ? "Wait for the save to finish" : undefined}
             onClick={cancelEdit}
           >
