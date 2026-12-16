@@ -560,6 +560,10 @@
       {
         "title": "Plain text, and unknown languages",
         "module": "code-editor/plain-text"
+      },
+      {
+        "title": "Insert at the cursor with a shortcut",
+        "module": "code-editor/insert"
       }
     ]
   },

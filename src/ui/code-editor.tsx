@@ -17,8 +17,21 @@ export type CodeEditorDialect =
 export type CodeEditorLanguage =
   "sql" | "markdown" | "yaml" | "json" | "shell" | "python" | "javascript" | "typescript" | "text";
 
+export type CodeEditorSelection = {
+  from: number;
+  to: number;
+  /** Empty when the selection is a cursor. */
+  text: string;
+};
+
 export type CodeEditorHandle = {
   focus: () => void;
+  /** The main selection, or the cursor position when from equals to. */
+  getSelection: () => CodeEditorSelection;
+  /** One undoable edit that selects what it inserted; false when read-only or past maxLength. */
+  replaceRange: (from: number, to: number, text: string) => boolean;
+  /** Where a position is drawn, relative to the viewport, or null while it isn't on screen. */
+  coordsAt: (position: number) => { top: number; bottom: number; left: number } | null;
 };
 
 export type CodeEditorProps = Omit<
@@ -36,6 +49,8 @@ export type CodeEditorProps = Omit<
   onRun?: (query: string) => void;
   /** The selected text after every selection change, empty when nothing is selected. */
   onSelectionChange?: (selected: string) => void;
+  /** Extra bindings in CodeMirror key syntax (Mod-i), ahead of the editor's own; Mod-Enter stays onRun's. */
+  shortcuts?: Record<string, () => void>;
   placeholder?: string;
   readOnly?: boolean;
   invalid?: boolean;
@@ -159,6 +174,7 @@ export function CodeEditor({
   lineNumbers = false,
   onRun,
   onSelectionChange,
+  shortcuts,
   placeholder,
   readOnly = false,
   invalid,
@@ -185,8 +201,12 @@ export function CodeEditor({
   const viewRef = React.useRef<EditorView | null>(null);
   const modulesRef = React.useRef<Loaded | null>(null);
   const compartmentRef = React.useRef<Compartment | null>(null);
-  const latest = React.useRef({ value, onChange, onRun, onSelectionChange });
-  latest.current = { value, onChange, onRun, onSelectionChange };
+  const latestProps = { value, onChange, onRun, onSelectionChange, shortcuts, readOnly, maxLength };
+  const latest = React.useRef(latestProps);
+  latest.current = latestProps;
+  const shortcutKeys = Object.keys(shortcuts ?? {})
+    .filter((key) => key !== "Mod-Enter")
+    .join("\n");
   const [load, setLoad] = React.useState<"loading" | "ready" | "failed">("loading");
   const [loadedLanguage, setLoadedLanguage] = React.useState<{
     language: CodeEditorLanguage;
@@ -206,7 +226,52 @@ export function CodeEditor({
   React.useImperativeHandle(
     ref,
     () => ({
-      focus: () => (viewRef.current ? viewRef.current.focus() : fallbackRef.current?.focus())
+      focus: () => (viewRef.current ? viewRef.current.focus() : fallbackRef.current?.focus()),
+      getSelection: () => {
+        const editor = viewRef.current;
+        if (editor) {
+          const { from, to } = editor.state.selection.main;
+          return { from, to, text: editor.state.sliceDoc(from, to) };
+        }
+        const fallback = fallbackRef.current;
+        const current = latest.current.value;
+        const from = fallback?.selectionStart ?? current.length;
+        const to = fallback?.selectionEnd ?? current.length;
+        return { from, to, text: current.slice(from, to) };
+      },
+      replaceRange: (from, to, text) => {
+        if (latest.current.readOnly) return false;
+        const editor = viewRef.current;
+        if (editor) {
+          const length = editor.state.doc.length;
+          const start = Math.max(0, Math.min(from, to, length));
+          const end = Math.min(Math.max(from, to), length);
+          const before = editor.state.doc;
+          const insert = editor.state.toText(text);
+          editor.dispatch({
+            changes: { from: start, to: end, insert },
+            selection: { anchor: start, head: start + insert.length },
+            scrollIntoView: true,
+            userEvent: "input.replace"
+          });
+          return editor.state.doc !== before || (start === end && text === "");
+        }
+        const current = latest.current.value;
+        const start = Math.max(0, Math.min(from, to, current.length));
+        const end = Math.min(Math.max(from, to), current.length);
+        const next = current.slice(0, start) + text + current.slice(end);
+        const limit = latest.current.maxLength;
+        if (limit !== undefined && next.length > limit && next.length > current.length)
+          return false;
+        latest.current.onChange?.(next);
+        return true;
+      },
+      coordsAt: (position) => {
+        const editor = viewRef.current;
+        if (!editor) return null;
+        const coords = editor.coordsAtPos(Math.min(Math.max(position, 0), editor.state.doc.length));
+        return coords ? { top: coords.top, bottom: coords.bottom, left: coords.left } : null;
+      }
     }),
     []
   );
@@ -221,7 +286,23 @@ export function CodeEditor({
       if (field["aria-describedby"]) attributes["aria-describedby"] = field["aria-describedby"];
       if (invalidValue) attributes["aria-invalid"] = invalidValue;
       if (readOnly) attributes["aria-readonly"] = "true";
+      const extraKeys = shortcutKeys ? shortcutKeys.split("\n") : [];
       return [
+        extraKeys.length
+          ? state.Prec.highest(
+              view.keymap.of(
+                extraKeys.map((key) => ({
+                  key,
+                  run: () => {
+                    const handler = latest.current.shortcuts?.[key];
+                    if (!handler) return false;
+                    handler();
+                    return true;
+                  }
+                }))
+              )
+            )
+          : [],
         language === "sql"
           ? sql.sql({ dialect: dialects[dialect] })
           : loadedLanguage?.language === language
@@ -244,6 +325,7 @@ export function CodeEditor({
       ];
     },
     [
+      shortcutKeys,
       language,
       loadedLanguage,
       dialect,
