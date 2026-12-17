@@ -399,8 +399,9 @@ const setFlag = (element: Element, name: string, on: boolean) => {
 
 /**
  * Marks what the row's styles depend on in its own DOM: a lone full-width cell, an open popup trigger,
- * a RowLink cover the row has to clip, the last leading pinned cell and cells that hold only text. Rows
- * render arbitrary cells, so the DOM is the only place this is known.
+ * a RowLink cover the row has to clip, the last leading pinned cell (unless it is a selection cell
+ * that draws its own divider) and cells that hold only text. Rows render arbitrary cells, so the DOM
+ * is the only place this is known.
  */
 const markRow = (row: HTMLTableRowElement): Record<PinKind, boolean> => {
   const cells = [...row.children];
@@ -424,7 +425,11 @@ const markRow = (row: HTMLTableRowElement): Record<PinKind, boolean> => {
     setFlag(
       cell,
       "data-pin-edge",
-      cell === edge && !cell.classList.contains(styles.tableSelectionCell)
+      cell === edge &&
+        !(
+          cell.classList.contains(styles.tableSelectionCell) &&
+          cell.getAttribute("data-divider") !== "false"
+        )
     );
     if (cell.tagName === "TD") setFlag(cell, "data-text-only", cell.firstElementChild === null);
   });
@@ -655,14 +660,42 @@ TableRows.displayName = "TableRows";
 type PinStyle = React.CSSProperties & { "--cipher-pin-offset"?: string };
 
 type PinProps = {
-  /** start sticks the cell to the inline start while the table scrolls sideways; viewport keeps a full-width cell's content inside the visible width. */
-  pin?: "start" | "viewport";
+  /** start sticks the cell to the inline start while the table scrolls sideways; viewport keeps a full-width cell's content inside the visible width. A selection cell that leads its row pins to the start unless pin is false. */
+  pin?: "start" | "viewport" | false;
   /** Inline-start offset of a start-pinned cell, as a CSS length: the width of the pinned columns before it. A cell after a pinned selection cell gets size-row without it. */
   pinOffset?: string;
 };
 
 const pinStyle = (pinOffset: string | undefined, style: React.CSSProperties | undefined) =>
   pinOffset === undefined ? style : ({ "--cipher-pin-offset": pinOffset, ...style } as PinStyle);
+
+/** Resolves a cell's pin: a selection cell without one pins to the start while it is the first cell of its row. */
+function useCellPin<T extends HTMLTableCellElement>(
+  selection: boolean | undefined,
+  pin: PinProps["pin"],
+  ref: React.Ref<T> | undefined
+) {
+  const auto = Boolean(selection) && pin === undefined;
+  const [leading, setLeading] = React.useState(true);
+  const setRef = React.useCallback(
+    (element: T) => {
+      if (auto) setLeading(element.previousElementSibling === null);
+      if (typeof ref === "function") {
+        const cleanup = ref(element);
+        return () => {
+          if (typeof cleanup === "function") cleanup();
+          else ref(null);
+        };
+      }
+      if (ref) ref.current = element;
+      return () => {
+        if (ref) ref.current = null;
+      };
+    },
+    [ref, auto]
+  );
+  return [setRef, auto ? (leading ? "start" : undefined) : pin || undefined] as const;
+}
 
 type SelectionProps = {
   /** Draws the selection column: size-row wide, a centered Checkbox and a persistent line-soft divider on its right. */
@@ -681,12 +714,13 @@ function TableHead({
   ref,
   ...props
 }: React.ComponentProps<"th"> & SelectionProps & PinProps) {
+  const [setRef, cellPin] = useCellPin(selection, pin, ref);
   return (
     <th
-      ref={ref}
+      ref={setRef}
       data-slot={selection ? "table-selection" : "table-head"}
       data-divider={selection && !divider ? "false" : undefined}
-      data-pin={pin}
+      data-pin={cellPin}
       className={cn(styles.nativeTableHead, selection && styles.tableSelectionCell, className)}
       style={pinStyle(pinOffset, style)}
       {...props}
@@ -736,20 +770,21 @@ function TableCell({
   ...props
 }: React.ComponentProps<"td"> & SelectionProps & PinProps) {
   const [hasLink, reportLink] = useCellLinkHost();
+  const [setRef, cellPin] = useCellPin(selection, pin, ref);
   return (
     <CellLinkContext value={reportLink}>
       <td
-        ref={ref}
+        ref={setRef}
         data-slot={selection ? "table-selection" : "table-cell"}
         data-divider={selection && !divider ? "false" : undefined}
         data-row-interactive={selection || undefined}
-        data-pin={pin}
+        data-pin={cellPin}
         data-cell-link={hasLink || undefined}
         className={cn(styles.nativeTableCell, selection && styles.tableSelectionCell, className)}
         style={pinStyle(pinOffset, style)}
         {...props}
       >
-        {pin === "viewport" ? <div className={styles.viewportContent}>{children}</div> : children}
+        {cellPin === "viewport" ? <div className={styles.viewportContent}>{children}</div> : children}
       </td>
     </CellLinkContext>
   );
@@ -1099,11 +1134,10 @@ function TableLoadingRows({
 }) {
   const cells: readonly TableLoadingColumn[] =
     typeof columns === "number" ? Array.from({ length: columns }, () => ({})) : columns;
-  const leading = cells.some((column) => column.pin === "start");
   return Array.from({ length: Math.max(1, Math.floor(rows)) }, (_, index) => (
     <TableRow key={`loading-${index}`} aria-hidden={index > 0 || !label || undefined} data-loading>
       {selectable && (
-        <TableCell selection pin={leading ? "start" : undefined}>
+        <TableCell selection>
           <div className={styles.tableSelection}>
             <Skeleton width="var(--cipher-size-icon)" height="var(--cipher-size-icon)" />
           </div>

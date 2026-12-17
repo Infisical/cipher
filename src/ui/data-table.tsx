@@ -824,7 +824,10 @@ export function DataTable<Row>({
       const table = container.querySelector("table");
       const floors = () => {
         const tableMin = table ? getComputedStyle(table).minWidth : "";
-        const cells = Array.from(table?.tHead?.rows[0]?.cells ?? [], (cell) => {
+        const heads = Array.from(table?.tHead?.rows[0]?.cells ?? []).filter(
+          (cell) => cell.dataset.slot !== "table-selection"
+        );
+        const cells = heads.map((cell) => {
           const style = getComputedStyle(cell);
           const padding =
             style.boxSizing === "border-box"
@@ -882,24 +885,41 @@ export function DataTable<Row>({
       ];
       const range = document.createRange();
       const contentEnd = (cell: HTMLTableCellElement) => {
+        const clips = new Map<Element, number>();
+        const clipEdge = (element: Element) => {
+          let edge = clips.get(element);
+          if (edge === undefined) {
+            const style = getComputedStyle(element);
+            edge =
+              style.overflowX === "visible"
+                ? Infinity
+                : element.getBoundingClientRect().right -
+                  parseFloat(style.borderRightWidth) -
+                  parseFloat(style.paddingRight);
+            clips.set(element, edge);
+          }
+          return edge;
+        };
         let end = 0;
+        let clipped = 0;
+        const reach = (node: Node, right: number) => {
+          let shown = right;
+          for (let parent = node.parentElement; parent && parent !== cell; parent = parent.parentElement)
+            shown = Math.min(shown, clipEdge(parent));
+          end = Math.max(end, shown);
+          clipped = Math.max(clipped, right - shown);
+        };
         const walker = document.createTreeWalker(cell, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           if (node instanceof Text) {
             if (!node.data.trim()) continue;
             range.selectNodeContents(node);
-            end = Math.max(end, range.getBoundingClientRect().right);
+            reach(node, range.getBoundingClientRect().right);
           } else if (node instanceof SVGSVGElement || node instanceof HTMLImageElement) {
-            end = Math.max(end, node.getBoundingClientRect().right);
+            reach(node, node.getBoundingClientRect().right);
           }
         }
-        const truncated = Array.from(
-          cell.querySelectorAll<HTMLElement>(
-            `[data-slot="name-line-name"], .${styles.tablePrimary}, .${styles.tableValue}`
-          ),
-          (element) => element.scrollWidth - element.clientWidth
-        );
-        return end + Math.max(0, ...truncated);
+        return end + clipped;
       };
       const natural = Math.max(
         ...cells.map((cell) => {
@@ -1068,7 +1088,7 @@ export function DataTable<Row>({
           {selectable && (
             <TableCell
               selection
-              pin={leading && !stacked ? "start" : undefined}
+              pin={stacked ? false : "start"}
               role={role("cell")}
               aria-colindex={stacked ? 1 : undefined}
             />
@@ -1173,7 +1193,7 @@ export function DataTable<Row>({
         {selectable && (
           <TableCell
             selection
-            pin={leading && !stacked ? "start" : undefined}
+            pin={stacked ? false : "start"}
             data-valign={topByDefault && !stacked ? "top" : undefined}
             role={role("cell")}
             aria-colindex={stacked ? 1 : undefined}
@@ -1404,7 +1424,7 @@ export function DataTable<Row>({
   const stackSkeleton = Array.from({ length: skeletonRows }, (_, index) => (
     <TableRow key={`loading-${index}`} aria-hidden data-loading data-stack-row="" role="row">
       {selectable && (
-        <TableCell selection>
+        <TableCell selection pin={false}>
           <div className={styles.tableSelection}>
             <Skeleton width="var(--cipher-size-icon)" height="var(--cipher-size-icon)" />
           </div>
@@ -1546,7 +1566,7 @@ export function DataTable<Row>({
     <div
       ref={attachScroll}
       data-scroll-fade="x"
-      data-has-start-pin={leading || undefined}
+      data-has-start-pin={leading || selectable || undefined}
       data-has-end-pin={trailing || undefined}
       {...columnWindowAttributes(stacked ? undefined : columnWindow)}
       data-frame-head={(stacked ? Boolean(stackBand) : !(headerHidden || squeezed)) || undefined}
@@ -1600,7 +1620,7 @@ export function DataTable<Row>({
             {selectable && (
               <TableHead
                 selection
-                pin={leading && !stacked ? "start" : undefined}
+                pin={stacked ? false : "start"}
                 role={role("columnheader")}
                 aria-colindex={stacked ? 1 : undefined}
               >
@@ -1758,7 +1778,7 @@ export function DataTable<Row>({
         {showFooter && !stacked && (
           <TableFooter className={styles.tableFoot} data-slot="data-table-footer">
             <TableRow aria-rowindex={rowCount + 1}>
-              {selectable && <TableCell selection pin={leading ? "start" : undefined} />}
+              {selectable && <TableCell selection />}
               {columns.map((column) => (
                 <TableCell
                   key={column.id}
