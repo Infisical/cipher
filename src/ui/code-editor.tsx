@@ -186,6 +186,21 @@ async function loadEditor() {
   return { view, state, commands, language, sql, dialects, highlightStyle, theme, external };
 }
 
+const matchesShortcut = (event: React.KeyboardEvent, binding: string) => {
+  const parts = binding.split("-");
+  const key = parts.pop() ?? "";
+  const mods = new Set(parts.map((part) => part.toLowerCase()));
+  const wantsMeta = mods.has("meta") || mods.has("cmd");
+  const wantsCtrl = mods.has("ctrl") || mods.has("control");
+  const mod = event.metaKey || event.ctrlKey;
+  return (
+    event.key.toLowerCase() === key.toLowerCase() &&
+    (mods.has("mod") ? mod : event.metaKey === wantsMeta && event.ctrlKey === wantsCtrl) &&
+    event.shiftKey === mods.has("shift") &&
+    event.altKey === mods.has("alt")
+  );
+};
+
 export function CodeEditor({
   value,
   onChange,
@@ -256,7 +271,7 @@ export function CodeEditor({
           return { from, to, text: editor.state.sliceDoc(from, to) };
         }
         const fallback = fallbackRef.current;
-        const current = latest.current.value;
+        const current = fallback?.value ?? latest.current.value;
         const from = fallback?.selectionStart ?? current.length;
         const to = fallback?.selectionEnd ?? current.length;
         return { from, to, text: current.slice(from, to) };
@@ -278,14 +293,18 @@ export function CodeEditor({
           });
           return editor.state.doc !== before || (start === end && text === "");
         }
-        const current = latest.current.value;
+        // A textarea reports positions in its own LF-only value, not in the raw prop
+        const fallback = fallbackRef.current;
+        const current = fallback?.value ?? latest.current.value;
         const start = Math.max(0, Math.min(from, to, current.length));
         const end = Math.min(Math.max(from, to), current.length);
-        const next = current.slice(0, start) + text + current.slice(end);
+        const inserted = text.split("\r\n").join("\n");
+        const next = current.slice(0, start) + inserted + current.slice(end);
         const limit = latest.current.maxLength;
         if (limit !== undefined && next.length > limit && next.length > current.length)
           return false;
         latest.current.onChange?.(next);
+        requestAnimationFrame(() => fallbackRef.current?.setSelectionRange(start, start + inserted.length));
         return true;
       },
       coordsAt: (position) => {
@@ -573,6 +592,14 @@ export function CodeEditor({
           value={value}
           onChange={(event) => onChange?.(event.target.value)}
           onKeyDown={(event) => {
+            const shortcut = Object.entries(shortcuts ?? {}).find(
+              ([key]) => key !== "Mod-Enter" && matchesShortcut(event, key)
+            );
+            if (shortcut) {
+              event.preventDefault();
+              shortcut[1]();
+              return;
+            }
             if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || !onRun) return;
             event.preventDefault();
             const target = event.currentTarget;
