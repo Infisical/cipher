@@ -2307,11 +2307,11 @@ td.tableSelectionCell {
 .nativeTableContainer[data-raised] {
   --cipher-surface: var(--cipher-table-raised);
   --cipher-paper: var(--cipher-table-raised-paper);
+  --cipher-line-soft: var(--cipher-table-raised-head-rule);
   background-color: var(--cipher-table-raised);
 }
 .nativeTableContainer[data-raised] > table > thead {
   --cipher-paper: var(--cipher-table-raised-head);
-  --cipher-line-soft: var(--cipher-table-raised-head-rule);
   --cipher-muted: var(--cipher-table-raised-head-muted);
 }
 @media (hover: hover) {
