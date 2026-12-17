@@ -1808,6 +1808,9 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
 thead > .nativeTableRow {
   --cipher-table-row-ground: var(--cipher-tint);
 }
+:where(.nativeTableContainer[data-raised]) > table > thead > .nativeTableRow {
+  --cipher-table-row-ground: var(--cipher-surface);
+}
 .tableScroll thead > .nativeTableRow {
   background-color: transparent;
 }
@@ -2106,7 +2109,7 @@ td.tableActions {
 .tableScroll th.tableActions {
   background-color: var(--cipher-tint);
 }
-td.tableActions,
+:is(td, th).tableActions,
 .tableScroll td[data-pin="true"],
 :is(td, th)[data-pin="start"] {
   background-color: var(--cipher-table-row-ground);
