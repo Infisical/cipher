@@ -56,6 +56,8 @@ export type CodeEditorProps = Omit<
   invalid?: boolean;
   /** Edits that would make the query longer than this many characters are refused. */
   maxLength?: number;
+  /** Shows how value differs from this text as an inline diff, until it's undefined again. */
+  diffAgainst?: string;
   /** Lines shown before the editor grows. Set a height with className to scroll instead. */
   rows?: number;
   ref?: React.Ref<CodeEditorHandle>;
@@ -85,6 +87,9 @@ const languageLoaders: Record<
     import("@codemirror/lang-javascript").then((module) => module.javascript({ typescript: true }))
 };
 const languageSupport = new Map<CodeEditorLanguage, Promise<Extension>>();
+
+type MergeModule = typeof import("@codemirror/merge");
+let mergeModule: Promise<MergeModule> | undefined;
 
 async function loadEditor() {
   const [view, state, commands, language, sql, highlight] = await Promise.all([
@@ -160,7 +165,22 @@ async function loadEditor() {
       backgroundColor: "var(--cipher-selected-surface)",
       outline: "var(--cipher-size-control-border) solid var(--cipher-line)"
     },
-    "&.cm-focused .cm-nonmatchingBracket": { backgroundColor: "transparent" }
+    "&.cm-focused .cm-nonmatchingBracket": { backgroundColor: "transparent" },
+    "&.cm-merge-b .cm-changedLine": { backgroundColor: "var(--cipher-ok-wash)" },
+    "&.cm-merge-b .cm-changedText": {
+      background: "color-mix(in oklab, var(--cipher-ok) 24%, transparent)",
+      color: "var(--cipher-ink)"
+    },
+    ".cm-deletedChunk": {
+      backgroundColor: "var(--cipher-bad-wash)",
+      paddingLeft: "0",
+      color: "var(--cipher-muted)"
+    },
+    ".cm-deletedChunk .cm-deletedText, &.cm-merge-b .cm-deletedText": {
+      background: "color-mix(in oklab, var(--cipher-bad) 24%, transparent)",
+      color: "var(--cipher-ink)"
+    },
+    ".cm-deletedLine del, .cm-insertedLine": { textDecoration: "none" }
   });
   const external = state.Annotation.define<boolean>();
   return { view, state, commands, language, sql, dialects, highlightStyle, theme, external };
@@ -179,6 +199,7 @@ export function CodeEditor({
   readOnly = false,
   invalid,
   maxLength,
+  diffAgainst,
   rows = 6,
   className,
   style,
@@ -212,6 +233,7 @@ export function CodeEditor({
     language: CodeEditorLanguage;
     extension: Extension;
   }>();
+  const [merge, setMerge] = React.useState<MergeModule>();
   const [, rerender] = React.useReducer((count: number) => count + 1, 0);
   const handoff = React.useRef<{ anchor: number; head: number; focus: boolean } | null>(null);
   const fallbackSelection = React.useRef("");
@@ -309,6 +331,14 @@ export function CodeEditor({
             ? loadedLanguage.extension
             : [],
         lineNumbers ? view.lineNumbers() : [],
+        diffAgainst !== undefined && merge
+          ? merge.unifiedMergeView({
+              original: diffAgainst,
+              mergeControls: false,
+              gutter: false,
+              syntaxHighlightDeletions: language === "sql"
+            })
+          : [],
         state.EditorState.readOnly.of(readOnly),
         view.EditorView.contentAttributes.of(attributes),
         placeholder ? view.placeholder(placeholder) : [],
@@ -330,6 +360,8 @@ export function CodeEditor({
       loadedLanguage,
       dialect,
       lineNumbers,
+      diffAgainst,
+      merge,
       readOnly,
       placeholder,
       maxLength,
@@ -457,6 +489,27 @@ export function CodeEditor({
     };
   }, [language]);
 
+  const wantsDiff = diffAgainst !== undefined;
+  React.useEffect(() => {
+    if (!wantsDiff || merge) return undefined;
+    let current = true;
+    mergeModule ??= import("@codemirror/merge").catch((error: unknown) => {
+      mergeModule = undefined;
+      throw error;
+    });
+    mergeModule.then(
+      (module) => {
+        if (current) setMerge(module);
+      },
+      (error: unknown) => {
+        if (current) console.error("CodeEditor could not load @codemirror/merge.", error);
+      }
+    );
+    return () => {
+      current = false;
+    };
+  }, [wantsDiff, merge]);
+
   React.useEffect(() => {
     const editor = viewRef.current;
     const modules = modulesRef.current;
@@ -508,6 +561,7 @@ export function CodeEditor({
       data-slot="code-editor"
       data-invalid={isInvalid || undefined}
       data-readonly={readOnly || undefined}
+      data-diff={wantsDiff || undefined}
       style={{ ...style, "--cipher-code-editor-rows": rows } as React.CSSProperties}
       className={cn(controlStyles.field, styles.editor, className)}
       {...props}

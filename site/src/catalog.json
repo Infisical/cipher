@@ -564,6 +564,10 @@
       {
         "title": "Insert at the cursor with a shortcut",
         "module": "code-editor/insert"
+      },
+      {
+        "title": "Review a change as an inline diff",
+        "module": "code-editor/review"
       }
     ]
   },
