@@ -882,24 +882,41 @@ export function DataTable<Row>({
       ];
       const range = document.createRange();
       const contentEnd = (cell: HTMLTableCellElement) => {
+        const clips = new Map<Element, number>();
+        const clipEdge = (element: Element) => {
+          let edge = clips.get(element);
+          if (edge === undefined) {
+            const style = getComputedStyle(element);
+            edge =
+              style.overflowX === "visible"
+                ? Infinity
+                : element.getBoundingClientRect().right -
+                  parseFloat(style.borderRightWidth) -
+                  parseFloat(style.paddingRight);
+            clips.set(element, edge);
+          }
+          return edge;
+        };
         let end = 0;
+        let clipped = 0;
+        const reach = (node: Node, right: number) => {
+          let shown = right;
+          for (let parent = node.parentElement; parent && parent !== cell; parent = parent.parentElement)
+            shown = Math.min(shown, clipEdge(parent));
+          end = Math.max(end, shown);
+          clipped = Math.max(clipped, right - shown);
+        };
         const walker = document.createTreeWalker(cell, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           if (node instanceof Text) {
             if (!node.data.trim()) continue;
             range.selectNodeContents(node);
-            end = Math.max(end, range.getBoundingClientRect().right);
+            reach(node, range.getBoundingClientRect().right);
           } else if (node instanceof SVGSVGElement || node instanceof HTMLImageElement) {
-            end = Math.max(end, node.getBoundingClientRect().right);
+            reach(node, node.getBoundingClientRect().right);
           }
         }
-        const truncated = Array.from(
-          cell.querySelectorAll<HTMLElement>(
-            `[data-slot="name-line-name"], .${styles.tablePrimary}, .${styles.tableValue}`
-          ),
-          (element) => element.scrollWidth - element.clientWidth
-        );
-        return end + Math.max(0, ...truncated);
+        return end + clipped;
       };
       const natural = Math.max(
         ...cells.map((cell) => {
