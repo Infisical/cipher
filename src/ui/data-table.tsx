@@ -824,7 +824,10 @@ export function DataTable<Row>({
       const table = container.querySelector("table");
       const floors = () => {
         const tableMin = table ? getComputedStyle(table).minWidth : "";
-        const cells = Array.from(table?.tHead?.rows[0]?.cells ?? [], (cell) => {
+        const heads = Array.from(table?.tHead?.rows[0]?.cells ?? []).filter(
+          (cell) => cell.dataset.slot !== "table-selection"
+        );
+        const cells = heads.map((cell) => {
           const style = getComputedStyle(cell);
           const padding =
             style.boxSizing === "border-box"
@@ -1085,7 +1088,7 @@ export function DataTable<Row>({
           {selectable && (
             <TableCell
               selection
-              pin={leading && !stacked ? "start" : undefined}
+              pin={stacked ? false : "start"}
               role={role("cell")}
               aria-colindex={stacked ? 1 : undefined}
             />
@@ -1190,7 +1193,7 @@ export function DataTable<Row>({
         {selectable && (
           <TableCell
             selection
-            pin={leading && !stacked ? "start" : undefined}
+            pin={stacked ? false : "start"}
             data-valign={topByDefault && !stacked ? "top" : undefined}
             role={role("cell")}
             aria-colindex={stacked ? 1 : undefined}
@@ -1421,7 +1424,7 @@ export function DataTable<Row>({
   const stackSkeleton = Array.from({ length: skeletonRows }, (_, index) => (
     <TableRow key={`loading-${index}`} aria-hidden data-loading data-stack-row="" role="row">
       {selectable && (
-        <TableCell selection>
+        <TableCell selection pin={false}>
           <div className={styles.tableSelection}>
             <Skeleton width="var(--cipher-size-icon)" height="var(--cipher-size-icon)" />
           </div>
@@ -1563,7 +1566,7 @@ export function DataTable<Row>({
     <div
       ref={attachScroll}
       data-scroll-fade="x"
-      data-has-start-pin={leading || undefined}
+      data-has-start-pin={leading || selectable || undefined}
       data-has-end-pin={trailing || undefined}
       {...columnWindowAttributes(stacked ? undefined : columnWindow)}
       data-frame-head={(stacked ? Boolean(stackBand) : !(headerHidden || squeezed)) || undefined}
@@ -1617,7 +1620,7 @@ export function DataTable<Row>({
             {selectable && (
               <TableHead
                 selection
-                pin={leading && !stacked ? "start" : undefined}
+                pin={stacked ? false : "start"}
                 role={role("columnheader")}
                 aria-colindex={stacked ? 1 : undefined}
               >
@@ -1775,7 +1778,7 @@ export function DataTable<Row>({
         {showFooter && !stacked && (
           <TableFooter className={styles.tableFoot} data-slot="data-table-footer">
             <TableRow aria-rowindex={rowCount + 1}>
-              {selectable && <TableCell selection pin={leading ? "start" : undefined} />}
+              {selectable && <TableCell selection />}
               {columns.map((column) => (
                 <TableCell
                   key={column.id}

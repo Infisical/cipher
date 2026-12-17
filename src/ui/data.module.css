@@ -2138,6 +2138,17 @@ th[data-pin="start"] {
   --cipher-pin-edge: inset calc(-1 * var(--cipher-size-control-border)) 0 0 var(--cipher-line-soft);
   border-inline-end-color: transparent;
 }
+/* A collapsed table border stays with the scrolled columns, so a pinned selection cell draws its divider as an edge while content passes under it. */
+:is(
+    :is([data-scroll-start-x], [data-window-before]) > table,
+    :is([data-scroll-start-x], [data-window-before]) > .nativeTableContainer > table
+  )
+  > *
+  > tr
+  > .tableSelectionCell[data-pin="start"]:not([data-divider="false"]) {
+  --cipher-pin-edge: inset calc(-1 * var(--cipher-size-control-border)) 0 0 var(--cipher-line-soft);
+  border-inline-end-color: transparent;
+}
 /* Pinned columns fade scrolled content into their own paint, inherited from the cell so stripe, hover, selected and the header band all match; it shows only while the scroll-edge watcher reports content past that edge. */
 :is(td, th)[data-pin="start"][data-pin-edge]::before,
 :is(td, th):is(.tableActions, [data-pin="true"])::before {
@@ -2528,6 +2539,7 @@ td.tableSelectionCell {
   border: 0;
 }
 .tableScroll[data-stacked] tr[data-slot="table-group-row"] > .tableSelectionCell {
+  position: static;
   justify-content: center;
   width: var(--cipher-size-row);
 }
