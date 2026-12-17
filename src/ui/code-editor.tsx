@@ -592,18 +592,18 @@ export function CodeEditor({
           value={value}
           onChange={(event) => onChange?.(event.target.value)}
           onKeyDown={(event) => {
+            if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && onRun) {
+              event.preventDefault();
+              const target = event.currentTarget;
+              onRun(target.value.slice(target.selectionStart, target.selectionEnd) || target.value);
+              return;
+            }
             const shortcut = Object.entries(shortcuts ?? {}).find(
               ([key]) => key !== "Mod-Enter" && matchesShortcut(event, key)
             );
-            if (shortcut) {
-              event.preventDefault();
-              shortcut[1]();
-              return;
-            }
-            if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || !onRun) return;
+            if (!shortcut) return;
             event.preventDefault();
-            const target = event.currentTarget;
-            onRun(target.value.slice(target.selectionStart, target.selectionEnd) || target.value);
+            shortcut[1]();
           }}
           onSelect={(event) => {
             const target = event.currentTarget;
