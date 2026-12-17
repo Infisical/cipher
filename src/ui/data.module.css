@@ -1808,7 +1808,8 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
 thead > .nativeTableRow {
   --cipher-table-row-ground: var(--cipher-tint);
 }
-:where(.nativeTableContainer[data-raised]) > table > thead > .nativeTableRow {
+:where(.nativeTableContainer[data-raised]) > table > thead > .nativeTableRow,
+:where(.tableShell[data-embedded]) thead > .nativeTableRow {
   --cipher-table-row-ground: var(--cipher-surface);
 }
 .tableScroll thead > .nativeTableRow {
