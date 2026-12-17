@@ -592,7 +592,9 @@ export function CodeEditor({
           value={value}
           onChange={(event) => onChange?.(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && onRun) {
+            const isRunKey =
+              event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey;
+            if (isRunKey && onRun) {
               event.preventDefault();
               const target = event.currentTarget;
               onRun(target.value.slice(target.selectionStart, target.selectionEnd) || target.value);
