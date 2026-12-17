@@ -1326,6 +1326,10 @@ tbody > .nativeTableRow[data-loading] {
   --cipher-table-row-ground: var(--cipher-table-group-ground);
   background-color: var(--cipher-table-row-ground);
 }
+th.tableGroupHead {
+  height: var(--cipher-table-row-height, var(--cipher-size-row));
+  padding-inline: var(--cipher-space-row-inline);
+}
 .tableScroll th.tableGroupHead {
   height: var(--cipher-table-row-height, var(--cipher-size-row));
   border-bottom: var(--cipher-size-control-border) solid var(--cipher-line-soft);
@@ -1801,6 +1805,13 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
   background-color: var(--cipher-table-row-ground);
   background-image: var(--cipher-table-row-layers);
 }
+thead > .nativeTableRow {
+  --cipher-table-row-ground: var(--cipher-tint);
+}
+:where(.nativeTableContainer[data-raised]) > table > thead > .nativeTableRow,
+:where(.tableShell[data-embedded]) thead > .nativeTableRow {
+  --cipher-table-row-ground: var(--cipher-surface);
+}
 .tableScroll thead > .nativeTableRow {
   background-color: transparent;
 }
@@ -2042,7 +2053,7 @@ tbody > .nativeTableRow {
   min-width: 0;
 }
 .nativeTableHead {
-  height: var(--cipher-size-control-md);
+  height: var(--cipher-size-row);
   color: var(--cipher-muted);
   font-family: var(--cipher-type-label-font-family);
   font-size: var(--cipher-type-label-font-size);
@@ -2099,7 +2110,7 @@ td.tableActions {
 .tableScroll th.tableActions {
   background-color: var(--cipher-tint);
 }
-td.tableActions,
+:is(td, th).tableActions,
 .tableScroll td[data-pin="true"],
 :is(td, th)[data-pin="start"] {
   background-color: var(--cipher-table-row-ground);
