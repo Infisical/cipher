@@ -1,6 +1,7 @@
 import * as React from "react";
 import { OTPInput, OTPInputContext } from "input-otp";
 
+import { useFieldControlAttributes } from "../lib/field-context";
 import { useControllableState } from "../lib/use-controllable-state";
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
@@ -40,6 +41,8 @@ function InputOTP({
     defaultValue: typeof defaultValue === "string" ? defaultValue : "",
     onChange
   });
+  const field = useFieldControlAttributes(props);
+  const invalid = field["aria-invalid"] === true || field["aria-invalid"] === "true";
   return (
     <OTPInput
       ref={ref}
@@ -48,8 +51,7 @@ function InputOTP({
         controlStyles.otp,
         otpSizes[size],
         width === "full" && controlStyles.otpFull,
-        (props["aria-invalid"] === true || props["aria-invalid"] === "true") &&
-          controlStyles.otpInvalid,
+        invalid && controlStyles.otpInvalid,
         props.disabled && controlStyles.otpDisabled,
         containerClassName
       )}
@@ -58,6 +60,7 @@ function InputOTP({
       onChange={setCurrent}
       className={cn("disabled:cursor-not-allowed", className)}
       {...props}
+      {...field}
     />
   );
 }
