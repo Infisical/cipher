@@ -1271,14 +1271,36 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   letter-spacing: var(--cipher-type-mono-letter-spacing);
 }
 .otp {
+  --cipher-otp-slot: var(--cipher-size-control-md);
+  --cipher-otp-font-size: var(--cipher-type-mono-font-size);
+  --cipher-otp-caret: var(--cipher-size-icon);
   display: flex;
   align-items: center;
   gap: var(--cipher-space-8);
+}
+.otp.otpSm {
+  --cipher-otp-slot: var(--cipher-size-control-sm);
+}
+.otp.otpLg {
+  --cipher-otp-slot: var(--cipher-size-control-lg);
+  --cipher-otp-font-size: var(--cipher-type-title-sm-font-size);
+}
+.otp.otpXl {
+  --cipher-otp-slot: var(--cipher-size-otp-slot-xl);
+  --cipher-otp-font-size: var(--cipher-type-title-font-size);
+  --cipher-otp-caret: var(--cipher-size-icon-lg);
+}
+.otp.otpFull {
+  width: 100%;
 }
 .otpGroup {
   display: flex;
   align-items: center;
   gap: var(--cipher-space-6);
+  min-width: 0;
+}
+.otpFull .otpGroup {
+  flex: 1 1 0;
 }
 .otpSlot[data-slot] {
   position: relative;
@@ -1286,15 +1308,21 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--cipher-size-control-md);
-  height: var(--cipher-size-control-md);
+  width: var(--cipher-otp-slot);
+  height: var(--cipher-otp-slot);
   border: var(--cipher-size-control-border) solid var(--cipher-control);
   border-radius: 0;
+  font-size: var(--cipher-otp-font-size);
   background-color: var(--cipher-control-surface);
   color: var(--cipher-ink);
   transition-property: border-color, box-shadow, background-color;
   transition-duration: var(--cipher-duration-fast);
   transition-timing-function: var(--cipher-ease-fade);
+}
+.otpFull .otpSlot[data-slot] {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
 }
 .otpSlot[data-active="true"] {
   z-index: 1;
@@ -1329,7 +1357,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
 }
 .otpCaret {
   width: 1px;
-  height: var(--cipher-size-icon);
+  height: var(--cipher-otp-caret);
   background: var(--cipher-ink);
   animation: otpCaret 1s steps(1, end) infinite;
 }

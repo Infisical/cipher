@@ -7,16 +7,33 @@ import { Icon } from "./icon";
 
 import controlStyles from "./controls.module.css";
 
+type OTPInputProps<T = React.ComponentPropsWithoutRef<typeof OTPInput>> = T extends unknown
+  ? Omit<T, "size" | "width">
+  : never;
+
+const otpSizes = {
+  sm: controlStyles.otpSm,
+  md: undefined,
+  lg: controlStyles.otpLg,
+  xl: controlStyles.otpXl
+};
+
 function InputOTP({
   className,
   containerClassName,
+  size = "md",
+  width = "content",
   value,
   defaultValue,
   onChange,
   ref,
   ...props
-}: React.ComponentPropsWithoutRef<typeof OTPInput> & {
+}: OTPInputProps & {
   containerClassName?: string;
+  /** Slot height: sm 32px, md 36px, lg 40px, xl 48px. Digits grow with lg and xl. */
+  size?: keyof typeof otpSizes;
+  /** full stretches the slots to share the row's width, keeping their height. */
+  width?: "content" | "full";
 } & { ref?: React.Ref<React.ComponentRef<typeof OTPInput>> }) {
   const [current, setCurrent] = useControllableState({
     value,
@@ -29,6 +46,8 @@ function InputOTP({
       data-slot="input-otp"
       containerClassName={cn(
         controlStyles.otp,
+        otpSizes[size],
+        width === "full" && controlStyles.otpFull,
         (props["aria-invalid"] === true || props["aria-invalid"] === "true") &&
           controlStyles.otpInvalid,
         props.disabled && controlStyles.otpDisabled,
