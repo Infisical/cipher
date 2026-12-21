@@ -339,9 +339,9 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   overflow-y: visible;
 }
 :is(.selectTrigger [data-slot="select-value"], .triggerValue) > [data-slot="option-text"] {
-  flex: 0 1000 auto;
-  min-width: min(6ch, 100%);
-  overflow: hidden;
+  flex: 0 1000 max-content;
+  width: min(6ch, 100%);
+  overflow: clip;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
