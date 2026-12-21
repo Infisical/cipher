@@ -6,7 +6,7 @@ import { cn, titleIfClamped } from "../lib/utils";
 
 import styles from "./name-line.module.css";
 
-/** One line of media, name, badges and trailing content. Under pressure the badges give way first (use Badge collapse), then a long name truncates to a 12ch floor, then each badge that no longer fits hides whole; the trailing content always stays whole. The full name shows on hover, or title when given, such as an unabbreviated value. */
+/** One line of media, name, badges and trailing content. Under pressure the badges give way first (use Badge collapse), then the name truncates to 12ch, or its full width when shorter, then each badge that no longer fits hides whole, and only then does the name shrink further; the trailing content always stays whole. The full name shows on hover, or title when given, such as an unabbreviated value. */
 export function NameLine({
   media,
   badges,
@@ -53,30 +53,14 @@ export function NameLine({
       mutation.disconnect();
     };
   }, [hasBadges]);
-  React.useLayoutEffect(() => {
-    const name = nameRef.current;
-    if (!name) return;
-    const measure = () => {
-      if ((name.textContent ?? "").length > 12) name.setAttribute("data-floor", "");
-      else name.removeAttribute("data-floor");
-    };
-    measure();
-    const observer = new MutationObserver(measure);
-    observer.observe(name, {
-      subtree: true,
-      childList: true,
-      characterData: true
-    });
-    return () => observer.disconnect();
-  }, []);
   return (
     <div ref={ref} data-slot="name-line" className={cn(styles.line, className)} {...props}>
-      <span ref={mainRef} className={styles.main}>
-        {media && (
-          <span data-slot="name-line-media" className={styles.media}>
-            {media}
-          </span>
-        )}
+      {media && (
+        <span data-slot="name-line-media" className={styles.media}>
+          {media}
+        </span>
+      )}
+      <span ref={mainRef} data-slot="name-line-main" className={styles.main}>
         <span
           data-slot="name-line-name"
           ref={nameRef}

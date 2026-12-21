@@ -21,16 +21,14 @@
   align-items: center;
 }
 .name {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
+  flex: 0 1 max-content;
+  width: min(100%, 12ch);
+  min-width: auto;
+  overflow: clip;
   text-overflow: ellipsis;
   white-space: nowrap;
   padding: var(--cipher-focus-clearance);
   margin: calc(-1 * var(--cipher-focus-clearance));
-}
-.name[data-floor] {
-  min-width: min(100%, 12ch);
 }
 .badges {
   display: contents;
