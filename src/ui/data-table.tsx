@@ -5,6 +5,7 @@ import { FrameScope, useFrameFoot, useInFrame } from "../lib/frame-context";
 import { useSortable } from "../lib/sortable";
 import { ROW_WINDOW_THRESHOLD, useRowWindow } from "../lib/row-window";
 import { cn } from "../lib/utils";
+import { usePendingDisplay } from "../lib/pending-display";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
 import { type ColumnWindow, columnWindowAttributes } from "./column-window";
@@ -329,6 +330,7 @@ export function DataTable<Row>({
   headerGround,
   stickyHeader
 }: DataTableProps<Row>) {
+  const refreshShown = usePendingDisplay(refreshing && !loading);
   const embedded = useInFrame("DataTable");
   const frameFoot = useFrameFoot();
   const footId = React.useId();
@@ -1832,7 +1834,7 @@ export function DataTable<Row>({
       data-variant={variant}
       data-embedded={embedded || undefined}
     >
-      {refreshing && !loading && (
+      {refreshShown && !loading && (
         <span className={styles.refreshing} data-slot="data-table-refreshing" aria-hidden />
       )}
       <FrameScope framed>{scrollFrame}</FrameScope>

@@ -96,6 +96,8 @@ export type FilterBarProps = {
   search?: React.ReactNode;
   searchValue?: string;
   onSearchChange?: (value: string) => void;
+  /** A request for the applied search is in flight. The built-in search shows progress in place of its search icon once it has lasted a moment; a search control of your own takes its own pending. */
+  pending?: boolean;
   /** The built-in search's accessible name, and its placeholder unless searchPlaceholder is set. */
   searchLabel?: string;
   searchPlaceholder?: string;
@@ -523,6 +525,7 @@ export const FilterBar = ({
   search,
   searchValue,
   onSearchChange,
+  pending = false,
   searchLabel = "Search",
   searchPlaceholder,
   slashShortcut = true,
@@ -767,6 +770,9 @@ export const FilterBar = ({
         aria-label={searchLabel}
         placeholder={searchPlaceholder ?? searchLabel}
         slashShortcut={slashShortcut}
+        pending={pending}
+        onClear={onSearchChange && (() => onSearchChange(""))}
+        clearLabel="Clear search"
         value={searchValue ?? ""}
         onChange={(event) => onSearchChange?.(event.target.value)}
         onKeyDown={(event) => {

@@ -1294,6 +1294,10 @@
         "module": "filter-bar/server-search"
       },
       {
+        "title": "Results pending on the server",
+        "module": "filter-bar/pending"
+      },
+      {
         "title": "Option media in rows and chips",
         "module": "filter-bar/media"
       }
@@ -1540,6 +1544,10 @@
       {
         "title": "Page search: / focuses it",
         "module": "input/page-search"
+      },
+      {
+        "title": "Clear button and pending results",
+        "module": "input/clear"
       },
       {
         "title": "Suggested value",
@@ -2688,6 +2696,10 @@
       {
         "title": "Native Table loading rows",
         "module": "table/native-loading"
+      },
+      {
+        "title": "Native Table refreshing",
+        "module": "table/native-refreshing"
       },
       {
         "title": "Native semantic table",
