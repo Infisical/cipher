@@ -1247,6 +1247,7 @@ button.rowTitle::after {
 }
 .nativeTableRow[data-focus-ring] > :is(td, th)::after {
   content: "";
+  border-radius: inherit;
   position: absolute;
   inset-block: 0;
   inset-inline: 0 calc(-1 * var(--cipher-size-control-border));
@@ -1405,6 +1406,23 @@ th.tableGroupHead {
 .tableScroll tbody::after {
   z-index: 4;
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
+}
+/* Rows paint their own ground, so the corner rows and cells follow the raised body's radius or the ground shows past it. */
+.tableScroll tbody:first-of-type > tr:not([data-spacer], tr:not([data-spacer]) ~ tr),
+.tableScroll tbody:first-of-type > tr:not([data-spacer], tr:not([data-spacer]) ~ tr) > :first-child {
+  border-start-start-radius: var(--cipher-frame-inner-radius, 0px);
+}
+.tableScroll tbody:first-of-type > tr:not([data-spacer], tr:not([data-spacer]) ~ tr),
+.tableScroll tbody:first-of-type > tr:not([data-spacer], tr:not([data-spacer]) ~ tr) > :last-child {
+  border-start-end-radius: var(--cipher-frame-inner-radius, 0px);
+}
+.tableScroll tbody:last-of-type > tr:not([data-spacer]):not(:has(~ tr:not([data-spacer]))),
+.tableScroll tbody:last-of-type > tr:not([data-spacer]):not(:has(~ tr:not([data-spacer]))) > :first-child {
+  border-end-start-radius: var(--cipher-frame-inner-radius, 0px);
+}
+.tableScroll tbody:last-of-type > tr:not([data-spacer]):not(:has(~ tr:not([data-spacer]))),
+.tableScroll tbody:last-of-type > tr:not([data-spacer]):not(:has(~ tr:not([data-spacer]))) > :last-child {
+  border-end-end-radius: var(--cipher-frame-inner-radius, 0px);
 }
 .tableScroll thead {
   position: sticky;
@@ -1918,6 +1936,7 @@ tbody > .nativeTableRow {
   position: absolute;
   inset: 0;
   z-index: 5;
+  border-radius: inherit;
   background: inherit;
   opacity: calc(100% - var(--cipher-opacity-row-dim));
   pointer-events: none;
