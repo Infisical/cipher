@@ -6,6 +6,7 @@
 }
 .zone {
   border: var(--cipher-size-control-border) dashed var(--cipher-line);
+  border-radius: var(--cipher-radius-surface);
   background: var(--cipher-tint);
   cursor: pointer;
   transition:

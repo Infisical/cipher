@@ -278,7 +278,10 @@
   padding-inline-start: calc(var(--cipher-space-8) + var(--cipher-menu-icon-slot, 0px));
   --cipher-kbd-host-block: var(--cipher-size-control-sm);
   --cipher-kbd-host-end: var(--cipher-space-8);
-  border-radius: var(--cipher-radius-inner);
+  border-radius: max(
+    0px,
+    calc(var(--cipher-radius-overlay) - var(--cipher-menu-pad, var(--cipher-space-3)))
+  );
   overflow: hidden;
   color: var(--cipher-ink);
   white-space: nowrap;

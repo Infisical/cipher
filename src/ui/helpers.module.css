@@ -137,6 +137,7 @@
   padding: var(--cipher-space-12);
   text-align: start;
   border: 1px solid var(--cipher-line-soft, var(--border));
+  border-radius: var(--cipher-radius-surface);
   background: var(--cipher-surface, var(--background));
   color: var(--cipher-ink, var(--foreground));
 }
@@ -256,6 +257,7 @@
   flex-wrap: wrap;
   gap: 12px;
   border: 1px solid var(--cipher-accent-line);
+  border-radius: var(--cipher-radius-surface);
   background: var(--cipher-accent-wash);
   color: var(--cipher-ink, var(--foreground));
   padding: 10px 16px;

@@ -158,6 +158,8 @@
   padding: var(--cipher-space-12) var(--cipher-space-12) var(--cipher-space-12)
     var(--cipher-space-surface-inset);
   border-top: 1px solid var(--cipher-line-soft);
+  border-radius: 0 0 max(0px, calc(var(--cipher-radius-surface) - 1px))
+    max(0px, calc(var(--cipher-radius-surface) - 1px));
   background: var(--cipher-paper);
 }
 .header + .footer {

@@ -260,8 +260,9 @@
     [role="menuitemcheckbox"],
     [role="menuitemradio"],
     [role="combobox"]:not(input),
+    input[type="file"],
     label:has(
-        > :is(input[type="checkbox"], input[type="radio"], button[role]):not(
+        :is(input[type="checkbox"], input[type="radio"], button[role]):not(
             :disabled,
             [aria-disabled="true"],
             [data-disabled]:not([data-disabled="false"])

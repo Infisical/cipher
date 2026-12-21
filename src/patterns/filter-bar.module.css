@@ -111,6 +111,7 @@
 .band {
   container-type: inline-size;
   padding: var(--cipher-space-6);
+  border-radius: var(--cipher-radius-surface);
   background: var(--cipher-well);
 }
 .bandInner {
