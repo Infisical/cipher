@@ -121,6 +121,14 @@ export function Input({
   const pendingShown = usePendingDisplay(Boolean(pending));
   const [typed, setTyped] = React.useState(() => String(props.defaultValue ?? ""));
   const current = props.value === undefined ? typed : String(props.value);
+  const uncontrolledClear = Boolean(onClear) && props.value === undefined;
+  React.useEffect(() => {
+    const form = inner.current?.form;
+    if (!uncontrolledClear || !form) return undefined;
+    const sync = () => setTimeout(() => setTyped(inner.current?.value ?? ""));
+    form.addEventListener("reset", sync);
+    return () => form.removeEventListener("reset", sync);
+  }, [uncontrolledClear]);
   const clearable =
     Boolean(onClear) && current !== "" && !props.disabled && !props.readOnly && !reason;
   const pendingTrailing = pendingShown && !leading;
