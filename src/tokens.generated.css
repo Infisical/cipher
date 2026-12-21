@@ -208,7 +208,7 @@
   --cipher-title: var(--cipher-black);
   --cipher-heading: #1b1a17;
   --cipher-placeholder: #7f7d77;
-  --cipher-sheet: #fcfaf5;
+  --cipher-sheet: var(--cipher-inset);
   --cipher-mix-ink: #2d281c;
   --cipher-on-ink: var(--cipher-white);
   --cipher-accent: #e3f047;
