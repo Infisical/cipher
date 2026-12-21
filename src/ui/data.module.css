@@ -1408,20 +1408,20 @@ th.tableGroupHead {
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
 }
 /* Rows paint their own ground, so the corner rows and cells follow the raised body's radius or the ground shows past it. */
-.tableScroll :is(tbody:first-of-type > tr:first-child, tbody:first-of-type > tr[data-spacer]:first-child + tr):not([data-spacer]),
-.tableScroll :is(tbody:first-of-type > tr:first-child, tbody:first-of-type > tr[data-spacer]:first-child + tr):not([data-spacer]) > :first-child {
+.tableScroll tbody:first-of-type > tr:not([data-spacer], tr:not([data-spacer]) ~ tr),
+.tableScroll tbody:first-of-type > tr:not([data-spacer], tr:not([data-spacer]) ~ tr) > :first-child {
   border-start-start-radius: var(--cipher-frame-inner-radius, 0px);
 }
-.tableScroll :is(tbody:first-of-type > tr:first-child, tbody:first-of-type > tr[data-spacer]:first-child + tr):not([data-spacer]),
-.tableScroll :is(tbody:first-of-type > tr:first-child, tbody:first-of-type > tr[data-spacer]:first-child + tr):not([data-spacer]) > :last-child {
+.tableScroll tbody:first-of-type > tr:not([data-spacer], tr:not([data-spacer]) ~ tr),
+.tableScroll tbody:first-of-type > tr:not([data-spacer], tr:not([data-spacer]) ~ tr) > :last-child {
   border-start-end-radius: var(--cipher-frame-inner-radius, 0px);
 }
-.tableScroll :is(tbody:last-of-type > tr:last-child, tbody:last-of-type > tr:has(+ tr[data-spacer]:last-child)):not([data-spacer]),
-.tableScroll :is(tbody:last-of-type > tr:last-child, tbody:last-of-type > tr:has(+ tr[data-spacer]:last-child)):not([data-spacer]) > :first-child {
+.tableScroll tbody:last-of-type > tr:not([data-spacer]):not(:has(~ tr:not([data-spacer]))),
+.tableScroll tbody:last-of-type > tr:not([data-spacer]):not(:has(~ tr:not([data-spacer]))) > :first-child {
   border-end-start-radius: var(--cipher-frame-inner-radius, 0px);
 }
-.tableScroll :is(tbody:last-of-type > tr:last-child, tbody:last-of-type > tr:has(+ tr[data-spacer]:last-child)):not([data-spacer]),
-.tableScroll :is(tbody:last-of-type > tr:last-child, tbody:last-of-type > tr:has(+ tr[data-spacer]:last-child)):not([data-spacer]) > :last-child {
+.tableScroll tbody:last-of-type > tr:not([data-spacer]):not(:has(~ tr:not([data-spacer]))),
+.tableScroll tbody:last-of-type > tr:not([data-spacer]):not(:has(~ tr:not([data-spacer]))) > :last-child {
   border-end-end-radius: var(--cipher-frame-inner-radius, 0px);
 }
 .tableScroll thead {
