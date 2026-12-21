@@ -1578,10 +1578,10 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
   letter-spacing: var(--cipher-type-row-title-letter-spacing);
   color: var(--cipher-ink);
 }
-:is(.tableValue, .tablePrimary) > [data-slot="name-line"][data-align="end"] > :first-child {
+:is(.tableValue, .tablePrimary) > [data-slot="name-line"][data-align="end"] > [data-slot="name-line-main"] {
   justify-content: flex-end;
 }
-:is(.tableValue, .tablePrimary) > [data-slot="name-line"][data-align="center"] > :first-child {
+:is(.tableValue, .tablePrimary) > [data-slot="name-line"][data-align="center"] > [data-slot="name-line-main"] {
   justify-content: center;
 }
 .tableValue[data-wrap],

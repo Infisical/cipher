@@ -462,14 +462,18 @@
 .badge[data-collapse] {
   flex-shrink: 1000;
   justify-content: flex-start;
-  min-width: calc(
-    min(6ch, 100%) + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border) +
+}
+.badge[data-collapse][data-flex-row]:not(
+    :has(> svg:where(:not(.badgeTrail)), > .badgeDot, > .badgeMedia)
+  ) {
+  flex-basis: max-content;
+  width: min(
+    100%,
+    6ch + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border) +
       var(--cipher-badge-trail, 0px)
   );
-}
-.badge[data-collapse][data-fit] {
-  flex-shrink: 0;
   min-width: auto;
+  overflow: clip;
 }
 .badge > :is(svg, .badgeDot) {
   flex: none;
