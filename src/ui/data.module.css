@@ -785,6 +785,7 @@
 }
 :where(.listShell[data-variant="segmented"]) .listRow {
   border-bottom: 0;
+  border-radius: var(--cipher-radius-control);
   background: var(--cipher-tint);
   --cipher-list-row-surface: var(--cipher-tint);
 }

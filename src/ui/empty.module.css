@@ -121,4 +121,5 @@
 .root[data-ghost="cards"] .ghost {
   height: var(--cipher-size-ghost-card);
   border: var(--cipher-size-control-border) dashed var(--cipher-line);
+  border-radius: var(--cipher-radius-surface);
 }

@@ -16,6 +16,7 @@
   );
   padding-inline: var(--cipher-space-control-inline-sm);
   border: var(--cipher-size-control-border) solid var(--cipher-control);
+  border-radius: var(--cipher-radius-control);
   background-color: var(--cipher-action-outline-surface);
   transition-property: border-color, box-shadow;
   transition-duration: var(--cipher-duration-fast);
