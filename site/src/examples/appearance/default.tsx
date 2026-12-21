@@ -34,7 +34,7 @@ export default function Example() {
                 <Checkbox label="Rotate now" />
                 <div className="flex flex-wrap items-center gap-3">
                   <ButtonGroup label="Version history">
-                    <Button variant="outline" icon="chev-left" disabled>
+                    <Button variant="outline" icon="chev-left" disabledReason="No older versions">
                       Older
                     </Button>
                     <ButtonGroupText>v1</ButtonGroupText>

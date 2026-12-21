@@ -260,9 +260,15 @@
     [role="menuitemcheckbox"],
     [role="menuitemradio"],
     [role="combobox"]:not(input),
-    label:has(> :is(input[type="checkbox"], input[type="radio"], button[role]))
+    label:has(
+        > :is(input[type="checkbox"], input[type="radio"], button[role]):not(
+            :disabled,
+            [aria-disabled="true"],
+            [data-disabled]:not([data-disabled="false"])
+          )
+      )
   ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
-  cursor: pointer;
+  cursor: var(--cipher-cursor-action);
 }
 
 /* Every element declares its own colour, so a hovered ancestor does not light up the scrollers inside it. */
