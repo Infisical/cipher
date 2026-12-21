@@ -150,14 +150,14 @@
   --chart-7: var(--color-chart-7);
   --chart-8: var(--color-chart-8);
   --radius: var(--radius-lg);
-  --radius-xs: 0;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
-  --radius-3xl: 0;
-  --radius-4xl: 0;
+  --radius-xs: var(--cipher-radius-mark);
+  --radius-sm: var(--cipher-radius-mark);
+  --radius-md: var(--cipher-radius-control);
+  --radius-lg: var(--cipher-radius-control);
+  --radius-xl: var(--cipher-radius-surface);
+  --radius-2xl: var(--cipher-radius-surface);
+  --radius-3xl: var(--cipher-radius-surface);
+  --radius-4xl: var(--cipher-radius-surface);
   --color-background: var(--cipher-inset);
   --color-foreground: var(--cipher-ink);
   --color-card: var(--cipher-surface);
@@ -228,6 +228,41 @@
 
 .cipher :where(code, kbd, pre, .font-mono) {
   font-family: "Geist Mono", ui-monospace, Menlo, monospace;
+}
+
+.cipher {
+  --cipher-cursor-action: default;
+}
+.cipher[data-corners="round"] {
+  --cipher-radius-control: 6px;
+  --cipher-radius-inner: 4px;
+  --cipher-radius-mark: 3px;
+  --cipher-radius-surface: 10px;
+  --cipher-radius-overlay: 10px;
+  --cipher-radius-overlay-inner: 9px;
+}
+.cipher[data-cursor="controls"] {
+  --cipher-cursor-action: pointer;
+}
+/* Controls that set no cursor of their own; any component rule (disabled, text, resize, grab) still wins. */
+:where(.cipher[data-cursor="controls"])
+  :where(
+    button,
+    summary,
+    select,
+    [role="button"],
+    [role="tab"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="option"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="combobox"]:not(input),
+    label:has(> :is(input[type="checkbox"], input[type="radio"], button[role]))
+  ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
+  cursor: pointer;
 }
 
 /* Every element declares its own colour, so a hovered ancestor does not light up the scrollers inside it. */
@@ -398,7 +433,7 @@
   font-weight: var(--cipher-type-body-font-weight);
   letter-spacing: var(--cipher-type-body-letter-spacing);
   --cipher-dialog-pad: var(--cipher-space-16);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-overlay);
   padding: var(--cipher-dialog-pad);
   gap: var(--cipher-space-content-group);
 }
@@ -609,7 +644,7 @@
   gap: var(--cipher-space-12);
   border-top: var(--cipher-size-control-border) solid var(--cipher-line-soft);
   background: var(--cipher-paper);
-  border-radius: 0;
+  border-radius: 0 0 var(--cipher-radius-overlay-inner) var(--cipher-radius-overlay-inner);
 }
 .cipher [data-sections] > [data-slot="dialog-footer"],
 .cipher [data-sections] > [data-slot="dialog-form"] > [data-slot="dialog-footer"] {
@@ -626,7 +661,7 @@
 .cipher [data-slot="alert-dialog-media"] {
   background: var(--cipher-tint);
   color: var(--cipher-text2);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
 }
 .cipher [data-slot="alert-dialog-media"][data-tone="danger"] {
   background: var(--cipher-bad-bg);
@@ -669,7 +704,7 @@
   line-height: var(--cipher-type-body-line-height);
   font-weight: var(--cipher-type-body-font-weight);
   letter-spacing: var(--cipher-type-body-letter-spacing);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-overlay);
 }
 .cipher :is([data-slot="chart"], [data-slot="chart-tooltip"], [data-slot="chart-legend"]) {
   font-family: var(--cipher-type-caption-font-family);
@@ -683,7 +718,7 @@
   padding: 0;
 }
 .cipher [data-slot="chart-tooltip"] {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
 }
 
 .cipher :is([data-slot="sheet-body"]) {

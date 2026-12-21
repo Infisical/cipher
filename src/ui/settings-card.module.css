@@ -3,7 +3,7 @@
   min-width: 0;
   overflow: hidden;
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-surface);
   background: var(--cipher-surface);
   color: var(--cipher-ink);
 }

@@ -79,9 +79,11 @@
   margin-inline: var(--band-divider-gap, var(--cipher-space-crumb-divider));
   background: var(--cipher-crumb-divider);
 }
-.static,
-.link[aria-expanded] {
+.static {
   cursor: default;
+}
+.link[aria-expanded] {
+  cursor: var(--cipher-cursor-action);
 }
 .static:hover {
   color: inherit;
@@ -125,7 +127,7 @@ button.segment {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -138,7 +140,7 @@ button.segment {
   min-width: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -216,7 +218,7 @@ button.segment {
   height: var(--crumb-target);
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background: transparent;
   color: var(--cipher-muted);
   transition-property: background-color, color;
@@ -252,7 +254,7 @@ button.segment {
 }
 .product .link {
   min-height: var(--crumb-target);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
 }
 .product .link:not(.static):hover {
   background: var(--cipher-hover);

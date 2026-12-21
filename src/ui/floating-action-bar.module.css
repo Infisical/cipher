@@ -12,7 +12,7 @@
   padding: 0 var(--cipher-space-8) 0 var(--cipher-space-16);
   translate: -50% 0;
   border: 1px solid var(--cipher-toast-line);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-overlay);
   background: var(--cipher-toast-bg);
   color: var(--cipher-toast-text);
   box-shadow: var(--cipher-shadow-pop);

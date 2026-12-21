@@ -88,7 +88,7 @@ ol.list {
 .action {
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background: none;
   color: var(--cipher-link);
   font: inherit;

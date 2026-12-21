@@ -47,7 +47,7 @@
   font: inherit;
   letter-spacing: inherit;
   text-align: start;
-  cursor: default;
+  cursor: var(--cipher-cursor-action);
 }
 /* Above the row cover, so hovering the name itself still reaches the label and underlines it. */
 .stretched.rowButton .label {
@@ -70,10 +70,10 @@
 .rowButton.stretched::after,
 .rowLink[data-opens="panel"],
 .rowLink[data-opens="panel"].stretched::after {
-  cursor: default;
+  cursor: var(--cipher-cursor-action);
 }
 :global(tr)[data-stretched-link][data-row-button-host] {
-  cursor: default;
+  cursor: var(--cipher-cursor-action);
 }
 :global(td)[data-wrap] .rowButton {
   align-items: flex-start;

@@ -94,7 +94,7 @@
   padding: 2px 6px;
   min-width: 0;
   max-width: 100%;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
 }
 .chip[data-locked] {
   background: transparent;
@@ -334,7 +334,7 @@
   box-sizing: border-box;
   width: calc(var(--cipher-size-icon) + 2 * var(--cipher-size-control-border));
   height: calc(var(--cipher-size-icon) + 2 * var(--cipher-size-control-border));
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
 }
 [aria-disabled="true"] > .optionBox {
   border-color: var(--cipher-line-soft);

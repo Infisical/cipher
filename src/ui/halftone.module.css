@@ -4,6 +4,7 @@
   z-index: -1;
   display: block;
   overflow: clip;
+  border-radius: inherit;
   pointer-events: none;
   opacity: calc(var(--cipher-halftone-peak) * var(--halftone-intensity, 1));
   color: var(--cipher-hue-tint);

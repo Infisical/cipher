@@ -8,7 +8,7 @@
 }
 .inline {
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft, var(--border));
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
   padding: var(--cipher-space-2) var(--cipher-space-4);
   background: var(--cipher-tint, var(--muted));
   overflow-wrap: anywhere;
@@ -147,7 +147,7 @@
   gap: var(--cipher-space-control-slot-gap);
   min-width: 0;
   border: var(--cipher-size-control-border) solid var(--cipher-control, var(--border));
-  border-radius: 0;
+  border-radius: var(--cipher-radius-surface);
   background: var(--cipher-surface, var(--background));
   padding: var(--cipher-space-control-slot-inset);
   padding-inline-start: var(--cipher-space-control-inline);

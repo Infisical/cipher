@@ -13,7 +13,7 @@
   );
   padding-inline: var(--cipher-field-inline);
   border: var(--cipher-size-control-border) solid var(--cipher-control);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background-color: var(--cipher-control-surface);
   color: var(--cipher-ink);
   font-family: var(--cipher-type-body-font-family);
@@ -400,6 +400,22 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
 .group[data-variant="attached"]:not([data-has-group]) > :is(:focus-visible, :focus-within) {
   z-index: 2;
 }
+.group[data-variant="attached"][data-orientation="horizontal"]:not([data-has-group]) > :not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.group[data-variant="attached"][data-orientation="horizontal"]:not([data-has-group]) > :not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.group[data-variant="attached"][data-orientation="vertical"]:not([data-has-group]) > :not(:first-child) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.group[data-variant="attached"][data-orientation="vertical"]:not([data-has-group]) > :not(:last-child) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
 .group[data-variant="toolbar"] {
   gap: var(--cipher-space-4);
 }
@@ -409,7 +425,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
 }
 .group[data-variant="toolbar"] > *,
 .group[data-variant="spaced"] > * {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
 }
 .group[data-variant="toolbar"] > [data-slot="button"],
 .group[data-variant="spaced"] > [data-slot="button"] {
@@ -426,7 +442,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   padding: 0;
   background: var(--cipher-surface);
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-surface);
   box-shadow: none;
   font-family: var(--cipher-type-body-font-family);
   font-size: var(--cipher-type-body-font-size);
@@ -806,7 +822,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   min-width: 0;
   padding: var(--cipher-space-12);
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-surface);
   background-color: transparent;
   color: inherit;
   text-align: start;
@@ -928,7 +944,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
 .check[data-slot="checkbox"] {
   width: var(--cipher-size-icon);
   height: var(--cipher-size-icon);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
 }
 .choiceMark {
   border: var(--cipher-size-control-border) solid var(--cipher-muted);
@@ -1003,7 +1019,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
 .stepBar {
   height: var(--cipher-space-6);
   background: var(--cipher-line-soft);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
 }
 .progressIndicator {
   background: var(--cipher-ink);
@@ -1219,14 +1235,14 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   display: none;
 }
 .switch[data-size] {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
 }
 .switch > [data-slot="switch-thumb"] {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
 }
 .progress,
 .progressIndicator {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
 }
 .label {
   font-family: var(--cipher-type-field-label-font-family);
@@ -1311,7 +1327,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   width: var(--cipher-otp-slot);
   height: var(--cipher-otp-slot);
   border: var(--cipher-size-control-border) solid var(--cipher-control);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   font-size: var(--cipher-otp-font-size);
   background-color: var(--cipher-control-surface);
   color: var(--cipher-ink);
@@ -1399,7 +1415,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
 }
 
 .sliderTrack {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
   background-color: var(--cipher-slider-track);
 }
 .sliderRange {
@@ -1409,7 +1425,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   width: var(--cipher-size-icon);
   height: var(--cipher-size-icon);
   border: 2px solid var(--cipher-on-accent);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
   background: var(--cipher-accent);
   box-shadow: 0 1px 2px color-mix(in oklab, var(--cipher-frame) 18%, transparent);
   transition-property: box-shadow;
@@ -1433,7 +1449,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   background: var(--cipher-control-disabled-surface);
 }
 .skeleton {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
 }
 
 .caption {
@@ -1520,7 +1536,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   padding: var(--cipher-space-2);
   gap: var(--cipher-space-2);
   background: var(--cipher-tint);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
 }
 .toggleGroup[data-spacing="0"]:not([data-indicator], [data-bare]) {
   box-shadow: inset 0 0 0 var(--cipher-size-control-border) var(--cipher-line-soft);
@@ -1531,14 +1547,14 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   border-radius: 0;
 }
 .toggleGroup[data-spacing="0"][data-bare] > [data-slot="toggle-group-item"] {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
 }
 .toggleGroup[data-spacing="0"] > [data-slot="toggle-group-item"] {
   --cipher-action-height: calc(var(--cipher-action-requested-height) - 2 * var(--cipher-space-2));
   border-color: transparent;
   background-color: transparent;
   box-shadow: none;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-inner);
 }
 .toggleGroup[data-spacing="0"]:not([data-indicator])
   > [data-slot="toggle-group-item"].toggle:is([aria-pressed="true"], [data-state="on"]),
@@ -1606,7 +1622,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   }
 }
 .toggleGroup[data-spacing="0"]:not([data-bare]) > .indicator {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-inner);
 }
 .indicator {
   position: absolute;
@@ -1617,7 +1633,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   background: var(--cipher-pop);
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
   box-shadow: var(--cipher-shadow-raised);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-inner);
 }
 :global(.cipher[data-scheme="dark"]) .indicator {
   background: var(--cipher-surface);
@@ -1631,7 +1647,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   gap: var(--cipher-space-control-gap);
   padding-inline: var(--cipher-space-control-inline-sm);
   border: var(--cipher-size-control-border) solid var(--cipher-action-outline-border);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background-color: transparent;
   color: var(--cipher-muted);
   font-family: var(--cipher-type-label-font-family);

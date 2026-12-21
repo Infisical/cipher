@@ -49,7 +49,7 @@
   width: var(--cipher-size-empty-media);
   height: var(--cipher-size-empty-media);
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background: var(--cipher-tint);
   color: var(--cipher-text2);
 }
