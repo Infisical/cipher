@@ -50,13 +50,13 @@ export default function Example() {
       />
       <Field
         initial="stripe"
-        aria-label="Search secrets, disabled"
-        disabled
-        caption="Disabled: no clear button"
+        aria-label="Search secrets, read only"
+        readOnly
+        caption="Read only: no clear button"
       />
       <Field
         initial="stripe"
-        aria-label="Search secrets, read only"
+        aria-label="Search secrets, blocked"
         disabledReason="Search is locked to this folder"
         caption="Blocked with a reason: no clear button"
       />

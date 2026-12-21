@@ -267,7 +267,7 @@ export function List({
   empty = "No items",
   footer: footerProp
 }: ListProps) {
-  const refreshShown = usePendingDisplay(refreshing);
+  const refreshShown = usePendingDisplay(refreshing && !loading);
   let header: ListHeaderProps = {
     title: titleProp,
     count: countProp,

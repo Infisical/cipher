@@ -285,9 +285,9 @@ function Table({
           ref={ref}
           data-slot="table"
           aria-rowcount={rowCount}
-          aria-busy={refreshing || props["aria-busy"] || undefined}
           className={cn("w-full caption-bottom", styles.nativeTable, className)}
           {...props}
+          aria-busy={refreshing || props["aria-busy"] || undefined}
         >
           <RowCountContext value={setRowCount}>
             <RowItemContext value={null}>

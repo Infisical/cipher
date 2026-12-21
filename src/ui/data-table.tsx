@@ -330,7 +330,7 @@ export function DataTable<Row>({
   headerGround,
   stickyHeader
 }: DataTableProps<Row>) {
-  const refreshShown = usePendingDisplay(refreshing);
+  const refreshShown = usePendingDisplay(refreshing && !loading);
   const embedded = useInFrame("DataTable");
   const frameFoot = useFrameFoot();
   const footId = React.useId();

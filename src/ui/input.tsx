@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { useDescendantFlags } from "../lib/descendant-flags";
-import { useFieldControlAttributes } from "../lib/field-context";
+import { useFieldControlAttributes, useFieldEdit } from "../lib/field-context";
 import { useFittingPlaceholder } from "../lib/fitting-placeholder";
 import { usePendingDisplay } from "../lib/pending-display";
 import { useSlashShortcut } from "../lib/slash-shortcut";
@@ -50,7 +50,7 @@ export type InputProps = Omit<React.ComponentPropsWithoutRef<"input">, "size" | 
   disabledReason?: string;
   /** A shorter placeholder used when the full one doesn't fit the field on one line. */
   placeholderShort?: string;
-  /** Results for the field's value are on their way, such as a search request in flight. Once it has lasted a moment, so a quick answer never flashes it, a spinner takes the leading icon's place (or the end of a field without one). */
+  /** Results for the field's value are on their way, such as a search request in flight. Once it has lasted a moment, so a quick answer never flashes it, a spinner takes the leading icon's place (or the end of a field without one). Pass a boolean from the first render: a field that mounts without it keeps its structure and focus and only reports aria-busy. */
   pending?: boolean;
   /** Shows a clear button at the end of the field while it holds a value it can edit. Clear the value here; the button returns focus to the field. */
   onClear?: () => void;
@@ -85,6 +85,7 @@ export function Input({
   ...props
 }: InputProps & { ref?: React.Ref<HTMLInputElement> }) {
   const field = useFieldControlAttributes(props);
+  const fieldEdit = useFieldEdit();
   const inner = React.useRef<HTMLInputElement>(null);
   React.useImperativeHandle(ref, () => inner.current as HTMLInputElement);
   const shownPlaceholder = useFittingPlaceholder(inner, placeholder, placeholderShort);
@@ -124,8 +125,8 @@ export function Input({
     Boolean(onClear) && current !== "" && !props.disabled && !props.readOnly && !reason;
   const pendingTrailing = pendingShown && !leading;
   const trailed = Boolean(kbd || trailing || suggesting || pendingTrailing || clearable);
-  const boxed =
-    Boolean(leading || kbd || trailing || suggestedValue || onClear) || pending !== undefined;
+  const [pendingCapable] = React.useState(pending !== undefined);
+  const boxed = Boolean(leading || kbd || trailing || suggestedValue || onClear) || pendingCapable;
   const boxRef = useDescendantFlags<HTMLSpanElement>(fieldBoxFlags, fieldBoxWatch);
   const input = (
     <input
@@ -237,6 +238,7 @@ export function Input({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => {
                 onClear?.();
+                fieldEdit();
                 if (props.value === undefined && inner.current) {
                   inner.current.value = "";
                   setTyped("");
