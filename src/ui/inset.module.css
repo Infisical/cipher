@@ -2,7 +2,7 @@
   min-width: 0;
   padding: var(--cipher-space-surface-inset-sm);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-surface);
   background: var(--cipher-well);
   color: var(--cipher-ink);
 }

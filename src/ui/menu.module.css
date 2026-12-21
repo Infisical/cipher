@@ -1,6 +1,6 @@
 .surface {
   box-sizing: border-box;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-overlay);
   background-color: var(--cipher-pop);
   color: var(--cipher-ink);
   box-shadow:
@@ -119,7 +119,7 @@
   pointer-events: none;
   user-select: none;
   white-space: normal;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background-color: var(--cipher-tooltip-bg);
   color: var(--cipher-tooltip-text);
   box-shadow:
@@ -278,11 +278,11 @@
   padding-inline-start: calc(var(--cipher-space-8) + var(--cipher-menu-icon-slot, 0px));
   --cipher-kbd-host-block: var(--cipher-size-control-sm);
   --cipher-kbd-host-end: var(--cipher-space-8);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-inner);
   overflow: hidden;
   color: var(--cipher-ink);
   white-space: nowrap;
-  cursor: default;
+  cursor: var(--cipher-cursor-action);
   user-select: none;
   outline: none;
   text-decoration: none;

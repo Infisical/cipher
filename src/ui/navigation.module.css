@@ -6,7 +6,7 @@
 }
 .tabsTrack[data-variant="segmented"] {
   background: var(--cipher-tint);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
 }
 .tabsTrack[data-variant="underline"] {
   border-bottom: 1px solid var(--cipher-line);

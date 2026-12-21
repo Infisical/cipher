@@ -140,6 +140,18 @@
     ]
   },
   {
+    "id": "appearance",
+    "title": "Appearance scope",
+    "summary": "Corners are square and only links show the pointer by default. A CipherScope can opt into rounded corners and a pointer on every enabled control, and overlays opened inside it follow.",
+    "group": "Utilities",
+    "examples": [
+      {
+        "title": "Default and opted in",
+        "module": "appearance/default"
+      }
+    ]
+  },
+  {
     "id": "approval-queue",
     "title": "Approval queue",
     "summary": "Requests waiting on you, each moving through new, pending, then resolved or failed in place.",

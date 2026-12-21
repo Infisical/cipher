@@ -41,7 +41,7 @@
   grid-area: main;
   margin: 0 var(--cipher-space-shell-gap) var(--cipher-space-shell-gap) 0;
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-surface);
 }
 .shell:not([data-has-top-bar]) > .inset {
   margin-block-start: var(--cipher-space-shell-gap);
@@ -197,7 +197,7 @@
   min-height: var(--cipher-size-control-lg);
   padding-inline: var(--cipher-space-12) var(--cipher-space-8);
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background: var(--cipher-inset);
 }
 .sheetSwitcher > ol {
@@ -212,7 +212,7 @@
   height: var(--cipher-size-touch-row);
   padding-inline: var(--cipher-space-16);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background: transparent;
   color: var(--cipher-text2);
   text-align: start;
@@ -247,7 +247,7 @@
   min-height: var(--cipher-size-touch-row);
   padding-inline: var(--cipher-space-overlay-inset);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background: transparent;
   color: var(--cipher-ink);
   font-family: var(--cipher-type-body-font-family);
@@ -255,7 +255,7 @@
   line-height: var(--cipher-type-body-line-height);
   text-align: start;
   text-decoration: none;
-  cursor: default;
+  cursor: var(--cipher-cursor-action);
 }
 a.sheetRow[href] {
   cursor: pointer;

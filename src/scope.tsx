@@ -11,6 +11,12 @@ import { cn } from "./lib/utils";
 
 const PortalContainerContext = React.createContext<HTMLElement | null | undefined>(undefined);
 const ThemeContext = React.createContext<string | undefined>(undefined);
+/** Corner shape for a scope: square is Cipher's default, round raises the radius tokens. */
+export type Corners = "square" | "round";
+/** Which elements show the pointer: links only (the default), or links and every enabled control. */
+export type CursorMode = "links" | "controls";
+type Appearance = { corners?: Corners; cursor?: CursorMode };
+const AppearanceContext = React.createContext<Appearance>({});
 const CollisionBoundaryContext = React.createContext<HTMLElement | undefined>(undefined);
 const ToastLayerContext = React.createContext<HTMLElement | null>(null);
 const ActionBarReserveContext = React.createContext<PresenceReport | null>(null);
@@ -43,16 +49,33 @@ export function CipherScope({
   children,
   className,
   theme,
+  corners,
+  cursor,
   portalContainer,
   ref: forwardedRef,
   ...props
 }: React.ComponentPropsWithoutRef<"div"> & {
   theme?: string;
+  /** Inherited from the enclosing scope when omitted. */
+  corners?: Corners;
+  /** Inherited from the enclosing scope when omitted. */
+  cursor?: CursorMode;
   portalContainer?: HTMLElement | null;
 } & {
   ref?: React.Ref<HTMLDivElement>;
 }) {
   const parentTheme = useTheme();
+  const parentAppearance = React.useContext(AppearanceContext);
+  const resolvedCorners = corners ?? parentAppearance.corners;
+  const resolvedCursor = cursor ?? parentAppearance.cursor;
+  const appearance = React.useMemo(
+    () => ({ corners: resolvedCorners, cursor: resolvedCursor }),
+    [resolvedCorners, resolvedCursor]
+  );
+  const appearanceAttributes = {
+    "data-corners": resolvedCorners === "round" ? "round" : undefined,
+    "data-cursor": resolvedCursor === "controls" ? "controls" : undefined
+  };
   const onClient = React.useSyncExternalStore(
     subscribeNever,
     () => true,
@@ -111,47 +134,52 @@ export function CipherScope({
   return (
     <MotionConfig reducedMotion="user">
       <ThemeContext value={resolvedTheme}>
-        <PortalContainerContext value={container}>
-          <ToastLayerContext value={toastLayer}>
-            <ActionBarReserveContext value={reportActionBar}>
-              <CollisionBoundaryContext value={portalContainer ?? undefined}>
-                <div
-                  {...props}
-                  ref={assignWrapper}
-                  className={cn("cipher", className)}
-                  data-theme={resolvedTheme}
-                  data-scheme={scheme}
-                  data-action-bar-reserve={reserve}
-                >
-                  {children}
-                </div>
-                {portalContainer !== null &&
-                  onClient &&
-                  createPortal(
-                    <>
-                      <div
-                        ref={setContainer}
-                        className="cipher"
-                        data-theme={resolvedTheme}
-                        data-scheme={scheme}
-                        data-action-bar-reserve={reserve}
-                      />
-                      {/* After the overlay container, so a toast paints above every sheet and dialog on the same z-50 layer. */}
-                      <div
-                        ref={setToastLayer}
-                        className="cipher"
-                        data-theme={resolvedTheme}
-                        data-scheme={scheme}
-                        data-action-bar-reserve={reserve}
-                        data-slot="cipher-toast-layer"
-                      />
-                    </>,
-                    portalContainer ?? document.body
-                  )}
-              </CollisionBoundaryContext>
-            </ActionBarReserveContext>
-          </ToastLayerContext>
-        </PortalContainerContext>
+        <AppearanceContext value={appearance}>
+          <PortalContainerContext value={container}>
+            <ToastLayerContext value={toastLayer}>
+              <ActionBarReserveContext value={reportActionBar}>
+                <CollisionBoundaryContext value={portalContainer ?? undefined}>
+                  <div
+                    {...props}
+                    ref={assignWrapper}
+                    className={cn("cipher", className)}
+                    data-theme={resolvedTheme}
+                    data-scheme={scheme}
+                    {...appearanceAttributes}
+                    data-action-bar-reserve={reserve}
+                  >
+                    {children}
+                  </div>
+                  {portalContainer !== null &&
+                    onClient &&
+                    createPortal(
+                      <>
+                        <div
+                          ref={setContainer}
+                          className="cipher"
+                          data-theme={resolvedTheme}
+                          data-scheme={scheme}
+                          {...appearanceAttributes}
+                          data-action-bar-reserve={reserve}
+                        />
+                        {/* After the overlay container, so a toast paints above every sheet and dialog on the same z-50 layer. */}
+                        <div
+                          ref={setToastLayer}
+                          className="cipher"
+                          data-theme={resolvedTheme}
+                          data-scheme={scheme}
+                          {...appearanceAttributes}
+                          data-action-bar-reserve={reserve}
+                          data-slot="cipher-toast-layer"
+                        />
+                      </>,
+                      portalContainer ?? document.body
+                    )}
+                </CollisionBoundaryContext>
+              </ActionBarReserveContext>
+            </ToastLayerContext>
+          </PortalContainerContext>
+        </AppearanceContext>
       </ThemeContext>
     </MotionConfig>
   );

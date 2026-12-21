@@ -25,7 +25,7 @@
   padding: 0 var(--cipher-space-4);
   align-items: center;
   justify-content: center;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
   background: var(--cipher-accent);
   color: var(--cipher-on-accent);
 }
@@ -117,7 +117,7 @@
   color: var(--cipher-ink, var(--foreground));
   background: var(--cipher-surface);
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
 }
 .mediaSmall {
   width: 24px;
@@ -457,7 +457,7 @@
   height: var(--cipher-badge-height);
   padding: 0 var(--cipher-badge-pad);
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-mark);
 }
 .badge[data-collapse] {
   flex-shrink: 1000;
@@ -758,7 +758,7 @@ a.badge[href]:focus-visible .badgeText {
   max-width: min(var(--cipher-size-toast), calc(100vw - 2 * var(--cipher-space-16)));
 }
 .toast {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-overlay);
   display: flex;
   align-items: flex-start;
   gap: var(--cipher-space-8);
@@ -927,7 +927,7 @@ a.badge[href]:focus-visible .badgeText {
   width: 100%;
   grid-template-columns: minmax(0, 1fr);
   border: 1px solid var(--cipher-line-soft);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-surface);
   padding: var(--cipher-space-12);
   gap: var(--cipher-space-4) var(--cipher-space-8);
   overflow-wrap: anywhere;

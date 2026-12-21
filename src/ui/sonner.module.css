@@ -23,7 +23,7 @@
   row-gap: var(--cipher-space-8);
   padding: var(--cipher-space-12);
   border: 1px solid var(--cipher-toast-line);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-overlay);
   background: var(--cipher-toast-bg);
   color: var(--cipher-toast-text);
   box-shadow: var(--cipher-shadow-pop);
@@ -113,7 +113,7 @@
   background: none;
   color: var(--cipher-toast-muted);
   transform: none;
-  cursor: default;
+  cursor: var(--cipher-cursor-action);
 }
 .toaster[data-sonner-toaster] .close[data-close-button]:hover {
   background: var(--cipher-action-ghost-hover);

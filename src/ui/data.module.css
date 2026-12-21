@@ -51,7 +51,7 @@
 }
 .gridScroll,
 .tableScroll {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-surface);
   overflow: auto;
   position: relative;
 }
@@ -138,7 +138,7 @@
   --cipher-frame-pad: var(--cipher-space-3);
   padding: var(--cipher-frame-pad) var(--cipher-frame-pad) 0;
   background: var(--cipher-tint);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-surface);
 }
 .gridShell[data-footer] > .gridScroll {
   border-radius: 0;
@@ -407,7 +407,7 @@
   padding-inline-start: var(--cipher-space-control-inline);
   min-height: var(--cipher-size-control-default);
   border: var(--cipher-size-control-border) solid var(--cipher-control);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background: var(--cipher-tint);
   min-width: 0;
 }
@@ -431,7 +431,7 @@
   line-height: var(--cipher-type-body-line-height);
   font-weight: var(--cipher-type-body-font-weight);
   letter-spacing: var(--cipher-type-body-letter-spacing);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background: var(--cipher-surface);
   color: var(--cipher-ink);
   border: var(--cipher-size-control-border) solid var(--cipher-control);
@@ -699,7 +699,7 @@
 .listShell[data-variant="plain"] > .list {
   background: var(--cipher-surface);
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
-  border-radius: 0;
+  border-radius: var(--cipher-radius-surface);
 }
 .listShell[data-variant="framed"] > .status {
   padding: var(--cipher-space-8) var(--cipher-space-12) var(--cipher-space-4);

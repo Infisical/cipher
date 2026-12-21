@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   color: var(--cipher-on-accent);
   background-color: var(--cipher-accent);
   background-clip: border-box;
@@ -57,7 +57,7 @@
   opacity: 1;
 }
 .ink {
-  border-radius: 0;
+  border-radius: var(--cipher-radius-control);
   background-color: var(--cipher-ink);
   color: var(--cipher-on-ink);
   font-weight: 600;

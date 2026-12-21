@@ -141,6 +141,12 @@
   --cipher-size-scroll-fade: 16px;
   --cipher-size-skeleton-text: 12px;
   --cipher-size-halftone-cell: 8px;
+  --cipher-radius-control: 0px;
+  --cipher-radius-inner: 0px;
+  --cipher-radius-mark: 0px;
+  --cipher-radius-surface: 0px;
+  --cipher-radius-overlay: 0px;
+  --cipher-radius-overlay-inner: 0px;
   --cipher-stroke-icon: 1.7;
   --cipher-opacity-row-dim: 40%;
   --cipher-opacity-nudge: 15%;
