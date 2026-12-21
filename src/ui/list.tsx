@@ -3,6 +3,7 @@ import * as React from "react";
 import { FrameScope, useInFrame } from "../lib/frame-context";
 import { CipherLink, type CipherLinkTarget } from "../lib/link";
 import { cn } from "../lib/utils";
+import { usePendingDisplay } from "../lib/pending-display";
 import { TitleCount } from "./badge";
 import { Checkbox } from "./checkbox";
 import { EmptyScope } from "./empty";
@@ -266,6 +267,7 @@ export function List({
   empty = "No items",
   footer: footerProp
 }: ListProps) {
+  const refreshShown = usePendingDisplay(refreshing);
   let header: ListHeaderProps = {
     title: titleProp,
     count: countProp,
@@ -396,7 +398,7 @@ export function List({
             undefined
           }
         >
-          {refreshing && !loading && (
+          {refreshShown && !loading && (
             <span className={styles.refreshing} data-slot="list-refreshing" aria-hidden />
           )}
           {(title || rawCount || action) && (

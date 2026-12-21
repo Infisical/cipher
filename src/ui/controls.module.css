@@ -1224,6 +1224,10 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
     var(--cipher-nested-action-height)
   );
 }
+.bare[data-clearable]::-webkit-search-cancel-button,
+.bare[data-clearable]::-webkit-search-decoration {
+  appearance: none;
+}
 .suggestion {
   padding: 0;
   border: 0;

@@ -3,10 +3,13 @@ import * as React from "react";
 import { useDescendantFlags } from "../lib/descendant-flags";
 import { useFieldControlAttributes } from "../lib/field-context";
 import { useFittingPlaceholder } from "../lib/fitting-placeholder";
+import { usePendingDisplay } from "../lib/pending-display";
 import { useSlashShortcut } from "../lib/slash-shortcut";
 import { cn } from "../lib/utils";
+import { Button } from "./button";
 import { Icon, type IconSource } from "./icon";
 import { Kbd } from "./kbd";
+import { Spinner } from "./spinner";
 import { Tooltip, TooltipProvider } from "./tooltip";
 
 import styles from "./controls.module.css";
@@ -47,6 +50,12 @@ export type InputProps = Omit<React.ComponentPropsWithoutRef<"input">, "size" | 
   disabledReason?: string;
   /** A shorter placeholder used when the full one doesn't fit the field on one line. */
   placeholderShort?: string;
+  /** Results for the field's value are on their way, such as a search request in flight. Once it has lasted a moment, so a quick answer never flashes it, a spinner takes the leading icon's place (or the end of a field without one). */
+  pending?: boolean;
+  /** Shows a clear button at the end of the field while it holds a value it can edit. Clear the value here; the button returns focus to the field. */
+  onClear?: () => void;
+  /** The clear button's accessible name. */
+  clearLabel?: string;
 };
 export function Input({
   className,
@@ -64,6 +73,10 @@ export function Input({
   disabledReason,
   placeholder,
   placeholderShort,
+  pending,
+  onClear,
+  clearLabel = "Clear",
+  onChange,
   onKeyDown,
   onClick,
   onFocus,
@@ -104,8 +117,15 @@ export function Input({
   };
   const fieldSize = typeof size === "number" ? "sm" : size;
   const leading = icon ?? (props.readOnly && !reason ? "lock" : undefined);
-  const trailed = Boolean(kbd || trailing || suggesting);
-  const boxed = Boolean(leading || kbd || trailing || suggestedValue);
+  const pendingShown = usePendingDisplay(Boolean(pending));
+  const [typed, setTyped] = React.useState(() => String(props.defaultValue ?? ""));
+  const current = props.value === undefined ? typed : String(props.value);
+  const clearable =
+    Boolean(onClear) && current !== "" && !props.disabled && !props.readOnly && !reason;
+  const pendingTrailing = pendingShown && !leading;
+  const trailed = Boolean(kbd || trailing || suggesting || pendingTrailing || clearable);
+  const boxed =
+    Boolean(leading || kbd || trailing || suggestedValue || onClear) || pending !== undefined;
   const boxRef = useDescendantFlags<HTMLSpanElement>(fieldBoxFlags, fieldBoxWatch);
   const input = (
     <input
@@ -113,6 +133,7 @@ export function Input({
       type={type}
       data-slot="input"
       data-size={fieldSize}
+      data-clearable={onClear ? "" : undefined}
       data-field-control={boxed ? "" : undefined}
       data-width={boxed ? undefined : width}
       size={typeof size === "number" ? size : undefined}
@@ -128,12 +149,17 @@ export function Input({
       disabled={reason ? undefined : props.disabled}
       readOnly={reason ? true : props.readOnly}
       aria-disabled={reason ? true : props["aria-disabled"]}
+      aria-busy={pending || props["aria-busy"] || undefined}
       aria-invalid={invalid || Boolean(problem) || field["aria-invalid"] || undefined}
       aria-describedby={
         [field["aria-describedby"], suggesting && hintId, reason && reasonId, problem && errorId]
           .filter(Boolean)
           .join(" ") || undefined
       }
+      onChange={(event) => {
+        onChange?.(event);
+        if (props.value === undefined) setTyped(event.target.value);
+      }}
       onClick={(event) => {
         onClick?.(event);
         if (reason) event.preventDefault();
@@ -179,12 +205,13 @@ export function Input({
     >
       {leading && (
         <span className={styles.leading}>
-          <Icon icon={leading} />
+          {pendingShown ? <Spinner /> : <Icon icon={leading} />}
         </span>
       )}
       {input}
       {(trailed || suggestedValue) && (
         <span className={styles.trailing}>
+          {pendingTrailing && <Spinner />}
           {kbd && <Kbd>{kbd}</Kbd>}
           {suggesting && (
             <button
@@ -200,6 +227,25 @@ export function Input({
             >
               <Kbd>Tab</Kbd>
             </button>
+          )}
+          {clearable && (
+            <Button
+              variant="bare"
+              size="icon-xs"
+              icon="x"
+              iconOnly
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                onClear?.();
+                if (props.value === undefined && inner.current) {
+                  inner.current.value = "";
+                  setTyped("");
+                }
+                inner.current?.focus();
+              }}
+            >
+              {clearLabel}
+            </Button>
           )}
           {trailing}
         </span>

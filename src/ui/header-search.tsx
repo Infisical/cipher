@@ -7,7 +7,6 @@ import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Input } from "./input";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
-import { Spinner } from "./spinner";
 import { Tooltip } from "./tooltip";
 
 import styles from "./header-search.module.css";
@@ -79,7 +78,6 @@ export function HeaderSearch({
   };
 
   const applied = value !== "";
-  const busy = pending || draft !== value;
 
   return (
     <Popover
@@ -128,35 +126,18 @@ export function HeaderSearch({
           value={draft}
           placeholder={placeholder}
           aria-label={label}
-          aria-busy={busy || undefined}
+          pending={pending}
           enterKeyHint="search"
           className={styles.field}
           onChange={(event) => type(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") apply(draft);
           }}
-          trailing={
-            (busy || draft) && (
-              <>
-                {busy && <Spinner />}
-                {draft && (
-                  <Button
-                    variant="bare"
-                    size="icon-xs"
-                    icon="x"
-                    iconOnly
-                    onClick={() => {
-                      setDraft("");
-                      apply("");
-                      field.current?.focus();
-                    }}
-                  >
-                    Clear search
-                  </Button>
-                )}
-              </>
-            )
-          }
+          onClear={() => {
+            setDraft("");
+            apply("");
+          }}
+          clearLabel="Clear search"
         />
         <div role="status" className={styles.hint} data-empty={hint ? undefined : ""}>
           {hint}

@@ -18,6 +18,7 @@ import {
   useRowButtonHost,
   useStretchedLinkHost
 } from "../lib/stretched-link";
+import { usePendingDisplay } from "../lib/pending-display";
 import { ROW_WINDOW_THRESHOLD, useRowWindow } from "../lib/row-window";
 import { cn } from "../lib/utils";
 import { Button, buttonVariants } from "./button";
@@ -217,10 +218,13 @@ function Table({
   columnWindow,
   raised,
   stickyHeader,
+  refreshing,
   children,
   ref,
   ...props
 }: React.ComponentProps<"table"> & {
+  /** The rows on screen are about to be replaced, such as by a new search, filter or page: they stay, a thin sweep runs along the top edge once it has lasted a moment, and the table reads as busy. Use loading rows for a first load. */
+  refreshing?: boolean;
   /** Keeps the header row in view while the page or scroll area around the table scrolls, under the area's top edge or --cipher-table-sticky-top below it, while it still scrolls sideways with the body. For long tables on a page. */
   stickyHeader?: boolean;
   /** Lifts the table onto table-raised, one quiet step above the page ground in Dark, for a data table that sits directly on the page such as a secrets overview. Every cell, pinned column and header takes it; Light is unchanged. */
@@ -252,6 +256,7 @@ function Table({
   );
   useScrollShield(node);
   useStickyHeader(node, Boolean(stickyHeader));
+  const refreshShown = usePendingDisplay(Boolean(refreshing));
   const [rowCount, setRowCount] = React.useState<number>();
   const [pins, setPins] = React.useState<PinCounts>({ start: 0, end: 0, viewport: 0 });
   const reportPin = React.useCallback(
@@ -272,11 +277,15 @@ function Table({
       data-sticky-header={stickyHeader || undefined}
       className={cn("relative w-full", styles.nativeTableContainer, containerClassName)}
     >
+      {refreshShown && (
+        <span className={styles.refreshing} data-slot="table-refreshing" aria-hidden />
+      )}
       <TablePinContext value={reportPin}>
         <table
           ref={ref}
           data-slot="table"
           aria-rowcount={rowCount}
+          aria-busy={refreshing || props["aria-busy"] || undefined}
           className={cn("w-full caption-bottom", styles.nativeTable, className)}
           {...props}
         >
