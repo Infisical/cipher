@@ -34,11 +34,17 @@ export function NameLine({
   React.useLayoutEffect(() => {
     const name = nameRef.current;
     if (!hasBadges || !name) return setGlyph(undefined);
-    const own = name.querySelector(
-      "[data-row-link]:not([data-disabled]) > [data-row-link-chevron], [data-row-button] > [data-row-button-glyph]"
-    );
-    setGlyph(own ? (own.hasAttribute("data-row-button-glyph") ? "expand" : "chev-right") : undefined);
-  });
+    const detect = () => {
+      const own = name.querySelector(
+        "[data-row-link]:not([data-disabled]) > :is([data-row-link-chevron], [data-row-button-glyph]), [data-row-button] > [data-row-button-glyph]"
+      );
+      setGlyph(own ? (own.hasAttribute("data-row-button-glyph") ? "expand" : "chev-right") : undefined);
+    };
+    detect();
+    const mutation = new MutationObserver(detect);
+    mutation.observe(name, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-disabled"] });
+    return () => mutation.disconnect();
+  }, [hasBadges]);
   React.useLayoutEffect(() => {
     const main = mainRef.current;
     const group = badgesRef.current;

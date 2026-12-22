@@ -2,10 +2,11 @@ import { Badge } from "@infisical/cipher/ui/badge";
 import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
 import { RowButton, RowLink } from "@infisical/cipher/ui/row-link";
 
-type Stack = { id: string; name: string; badge?: string; ready: boolean };
+type Stack = { id: string; name: string; badge?: string; ready: boolean; panel?: boolean };
 const stacks: Stack[] = [
   { id: "payments", name: "payments-core", badge: "Locked", ready: true },
   { id: "network", name: "networking", ready: true },
+  { id: "preview", name: "preview-environments", badge: "Locked", ready: true, panel: true },
   {
     id: "settlement",
     name: "settlement-reconciliation-workers-eu-central-production-cluster",
@@ -33,7 +34,11 @@ export default function Example() {
       badges: (row) =>
         row.badge ? <Badge tone={row.ready ? "warn" : "outline"}>{row.badge}</Badge> : undefined,
       render: (row) => (
-        <RowLink link={{ href: `#stacks/${row.id}` }} disabled={!row.ready}>
+        <RowLink
+          link={{ href: `#stacks/${row.id}` }}
+          disabled={!row.ready}
+          opens={row.panel ? "panel" : undefined}
+        >
           {row.name}
         </RowLink>
       )
@@ -68,7 +73,7 @@ export default function Example() {
           />
         </div>
         <figcaption className="text-muted-foreground text-xs">
-          {"RowLink rows with badges: the hover chevron follows the badges, so no gap shows between the name and them at rest"}
+          {"RowLink rows with badges: the hover chevron, or a panel link's expand glyph, follows the badges, so no gap shows between the name and them at rest"}
         </figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">

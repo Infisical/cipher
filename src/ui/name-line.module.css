@@ -47,7 +47,8 @@
   color: var(--cipher-muted);
 }
 /* With badges, a row link's glyph follows them instead of sitting between the name and them, so the space it holds at rest trails the line. A disabled link never shows one, so it holds no space. */
-.main:has(> .badges) > .name :is([data-row-link-chevron], [data-row-button-glyph]) {
+.line[data-glyph] .name :is([data-row-link-chevron], [data-row-button-glyph]),
+.main:has(> .badges) > .name [data-disabled] > :is([data-row-link-chevron], [data-row-button-glyph]) {
   display: none;
 }
 .glyph {
