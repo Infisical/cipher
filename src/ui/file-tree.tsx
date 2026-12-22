@@ -1,7 +1,9 @@
 import * as React from "react";
 
+import { ROW_WINDOW_THRESHOLD, useRowWindow } from "../lib/row-window";
 import { useControllableState } from "../lib/use-controllable-state";
 import { AnimatedCollapse } from "./animated-collapse";
+import { Checkbox } from "./checkbox";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "./context-menu";
 import { EmptyScope } from "./empty";
 import { Icon, type IconSource } from "./icon";
@@ -18,6 +20,8 @@ export interface FileTreeNode {
   meta?: React.ReactNode;
   icon?: IconSource;
   disabled?: boolean;
+  /** Keeps the row usable but reads it as inactive, such as one a preview leaves unchanged. */
+  muted?: boolean;
   label?: string;
 }
 export interface FileTreeProps {
@@ -35,6 +39,22 @@ export interface FileTreeProps {
   maxHeight?: number;
   truncate?: "middle" | "end";
   empty?: React.ReactNode;
+  /**
+   * A checkbox on every row, for picking many. Checking a folder checks it and every row under it
+   * that isn't disabled; a folder with only some of those checked reads as mixed. Rows under a
+   * disabled folder can't be checked. A click, Enter or Space checks the row instead of selecting it.
+   */
+  checkable?: boolean;
+  checkedIds?: readonly string[];
+  defaultCheckedIds?: readonly string[];
+  onCheckedChange?: (ids: string[]) => void;
+  /**
+   * Renders only the rows near the visible part of whatever scrolls the tree: the tree itself with
+   * maxHeight, otherwise the scroll area or page around it. Unset, a tree showing more than 100 rows
+   * is windowed and looks the same, without the expand and collapse motion. false renders every
+   * row; true windows at any size.
+   */
+  virtual?: boolean;
   /** Buttons at the end of a row, shown while the row is hovered, focused or selected. */
   renderActions?: (node: FileTreeNode) => React.ReactNode;
   /** ContextMenuItem elements for a row's right-click and Shift+F10 menu. */
@@ -49,6 +69,13 @@ export interface FileTreeProps {
     node: FileTreeNode
   ) => string | void | Promise<string | void>;
 }
+type TreeEntry = {
+  node: FileTreeNode;
+  parent: string | null;
+  level: number;
+  setSize: number;
+  position: number;
+};
 const folder = (node: FileTreeNode) =>
   node.type ? node.type === "folder" : node.children !== undefined;
 const expandable = (node: FileTreeNode, foldersOnly: boolean) =>
@@ -86,7 +113,12 @@ export function FileTree({
   renderContextMenu,
   renaming,
   onRenamingChange,
-  onRename
+  onRename,
+  checkable = false,
+  checkedIds,
+  defaultCheckedIds = [],
+  onCheckedChange,
+  virtual
 }: FileTreeProps) {
   const [editing, setEditing] = useControllableState<string | null>({
     value: renaming,
@@ -130,35 +162,125 @@ export function FileTree({
   const focusWithin = React.useRef(false);
   const search = React.useRef({ text: "", time: 0 });
   const uid = React.useId();
-  const visible: { node: FileTreeNode; parent: string | null }[] = [];
-  const flatten = (nodes: readonly FileTreeNode[], parent: string | null) => {
-    nodes.forEach((node) => {
-      if (foldersOnly && !folder(node)) return;
-      visible.push({ node, parent });
-      if (open.includes(node.id)) flatten(node.children ?? [], node.id);
-    });
-  };
-  flatten(items, null);
+  const openIds = React.useMemo(() => new Set(open), [open]);
+  const visible = React.useMemo(() => {
+    const entries: TreeEntry[] = [];
+    const flatten = (nodes: readonly FileTreeNode[], parent: string | null, level: number) => {
+      const shown = foldersOnly ? nodes.filter(folder) : nodes;
+      shown.forEach((node, index) => {
+        entries.push({ node, parent, level, setSize: shown.length, position: index + 1 });
+        if (openIds.has(node.id)) flatten(node.children ?? [], node.id, level + 1);
+      });
+    };
+    flatten(items, null, 1);
+    return entries;
+  }, [items, openIds, foldersOnly]);
+  const visibleIds = React.useMemo(() => visible.map(({ node }) => node.id), [visible]);
+  const shownIds = React.useMemo(() => new Set(visibleIds), [visibleIds]);
   const first = visible[0]?.node.id;
   const focusId =
-    focused && visible.some(({ node }) => node.id === focused)
-      ? focused
-      : current && visible.some(({ node }) => node.id === current)
-        ? current
-        : first;
+    focused && shownIds.has(focused) ? focused : current && shownIds.has(current) ? current : first;
+  const [checkedList, setCheckedList] = useControllableState<readonly string[]>({
+    value: checkedIds,
+    defaultValue: defaultCheckedIds,
+    onChange: onCheckedChange && ((ids) => onCheckedChange([...ids]))
+  });
+  const checkedSet = React.useMemo(() => new Set(checkedList), [checkedList]);
+  const checkGroups = React.useMemo(
+    () => new WeakMap<FileTreeNode, string[]>(),
+    [items, foldersOnly]
+  );
+  const checkGroup = (node: FileTreeNode): string[] => {
+    const known = checkGroups.get(node);
+    if (known) return known;
+    const ids = node.disabled
+      ? []
+      : [
+          node.id,
+          ...(node.children ?? [])
+            .filter((child) => !foldersOnly || folder(child))
+            .flatMap(checkGroup)
+        ];
+    checkGroups.set(node, ids);
+    return ids;
+  };
+  const blocked = React.useMemo(() => {
+    const ids = new Set<string>();
+    const block = (nodes: readonly FileTreeNode[]) =>
+      nodes.forEach((node) => {
+        ids.add(node.id);
+        block(node.children ?? []);
+      });
+    const visit = (nodes: readonly FileTreeNode[]) =>
+      nodes.forEach((node) =>
+        node.disabled ? block(node.children ?? []) : visit(node.children ?? [])
+      );
+    if (checkable) visit(items);
+    return ids;
+  }, [checkable, items]);
+  const canCheck = (node: FileTreeNode) => !blocked.has(node.id) && checkGroup(node).length > 0;
+  const checkState = (node: FileTreeNode): boolean | "indeterminate" => {
+    const ids = checkGroup(node);
+    const count = ids.reduce((sum, id) => sum + (checkedSet.has(id) ? 1 : 0), 0);
+    if (!count) return false;
+    return count === ids.length ? true : "indeterminate";
+  };
+  const toggleCheck = (node: FileTreeNode) => {
+    if (!canCheck(node)) return;
+    const ids = checkGroup(node);
+    if (checkState(node) === true) {
+      const removed = new Set(ids);
+      setCheckedList(checkedList.filter((id) => !removed.has(id)));
+    } else setCheckedList([...checkedList, ...ids.filter((id) => !checkedSet.has(id))]);
+  };
+  const lastWindowed = React.useRef<boolean | null>(null);
+  // Switching modes remounts every row, which would drop a rename draft.
+  const windowed =
+    editing != null && lastWindowed.current !== null
+      ? lastWindowed.current
+      : virtual === true || (virtual !== false && visible.length > ROW_WINDOW_THRESHOLD);
+  React.useLayoutEffect(() => {
+    lastWindowed.current = windowed;
+  });
+  const rowWindow = useRowWindow({
+    enabled: windowed,
+    track: false,
+    holdTouched: false,
+    keys: visibleIds,
+    keepMounted: [focusId, editing].filter((id): id is string => Boolean(id)),
+    estimate: size === "sm" ? 28 : 32
+  });
+  const pendingFocus = React.useRef<string | null>(null);
+  const lostFocus = React.useRef(false);
   const expand = (id: string, value: boolean) => {
+    if (openIds.has(id) === value) return;
     const next = value ? [...open.filter((x) => x !== id), id] : open.filter((x) => x !== id);
     if (expanded === undefined) setOwnExpanded(next);
     onExpandedChange?.(next);
   };
   const focus = (id: string | undefined) => {
-    if (id) {
-      setFocused(id);
-      targets.current.get(id)?.focus();
-    }
+    if (!id) return;
+    setFocused(id);
+    const target = targets.current.get(id);
+    if (target) {
+      pendingFocus.current = null;
+      target.focus();
+    } else pendingFocus.current = id;
   };
   React.useLayoutEffect(() => {
-    if (!focused || visible.some(({ node }) => node.id === focused)) return;
+    // A row outside the window mounts on the render after it gains focus, and a tree that starts
+    // or stops windowing mounts its rows again.
+    const lost =
+      lostFocus.current && (!document.activeElement || document.activeElement === document.body);
+    lostFocus.current = false;
+    const id = pendingFocus.current ?? (lost ? focusId : null);
+    const target = id ? targets.current.get(id) : undefined;
+    if (!target) return;
+    pendingFocus.current = null;
+    if (document.activeElement !== target) target.focus();
+  });
+  React.useLayoutEffect(() => {
+    if (!focused || shownIds.has(focused)) return;
     const parents = new Map<string, string | null>();
     const visit = (nodes: readonly FileTreeNode[], parent: string | null) =>
       nodes.forEach((node) => {
@@ -166,15 +288,14 @@ export function FileTree({
         visit(node.children ?? [], node.id);
       });
     visit(items, null);
-    const visibleIds = new Set(visible.map(({ node }) => node.id));
     let next = parents.get(focused);
-    while (next && !visibleIds.has(next)) next = parents.get(next);
+    while (next && !shownIds.has(next)) next = parents.get(next);
     const target = next ?? first;
     if (target) {
       setFocused(target);
       if (focusWithin.current) targets.current.get(target)?.focus();
     }
-  }, [focused, open, items, foldersOnly]);
+  }, [focused, shownIds, items, first]);
   const canSelect = (node: FileTreeNode) =>
     !node.disabled &&
     (selectable === "all" ||
@@ -185,7 +306,11 @@ export function FileTree({
       if (selected === undefined) setOwnSelected(node.id);
       onSelect?.(node.id, node);
     } else if (expandable(node, foldersOnly) && !node.disabled)
-      expand(node.id, !open.includes(node.id));
+      expand(node.id, !openIds.has(node.id));
+  };
+  const activate = (node: FileTreeNode) => {
+    if (checkable) toggleCheck(node);
+    else pick(node);
   };
   const startRename = (id: string) => {
     setRenameError(undefined);
@@ -236,18 +361,18 @@ export function FileTree({
         break;
       case "ArrowRight":
         if (expandable(node, foldersOnly) && !node.disabled) {
-          if (!open.includes(node.id)) expand(node.id, true);
+          if (!openIds.has(node.id)) expand(node.id, true);
           else
             focus(visible[index + 1]?.parent === node.id ? visible[index + 1]?.node.id : undefined);
         }
         break;
       case "ArrowLeft":
-        if (expandable(node, foldersOnly) && open.includes(node.id)) expand(node.id, false);
+        if (expandable(node, foldersOnly) && openIds.has(node.id)) expand(node.id, false);
         else focus(parent ?? undefined);
         break;
       case "Enter":
       case " ":
-        pick(node);
+        activate(node);
         break;
       case "F2":
         if (onRename && !node.disabled) startRename(node.id);
@@ -302,159 +427,200 @@ export function FileTree({
     ) : (
       item
     );
-  const render = (nodes: readonly FileTreeNode[], level: number): React.ReactNode =>
-    nodes
-      .filter((node) => !foldersOnly || folder(node))
-      .map((node, index, shown) =>
-        withMenu(
-          node,
-          <li
-            key={node.id}
-            ref={(element) => {
-              if (element) targets.current.set(node.id, element);
-              else targets.current.delete(node.id);
-            }}
-            role="treeitem"
-            aria-level={level}
-            aria-setsize={shown.length}
-            aria-posinset={index + 1}
-            aria-expanded={expandable(node, foldersOnly) ? open.includes(node.id) : undefined}
-            aria-selected={current === node.id}
-            aria-disabled={node.disabled || undefined}
-            aria-label={node.label ?? node.name}
-            tabIndex={focusId === node.id ? 0 : -1}
-            onFocus={(event) => {
-              if (event.target === event.currentTarget) setFocused(node.id);
-            }}
-            onKeyDown={(event) => onKey(event, node)}
-            onClick={(event) => {
-              event.stopPropagation();
-              focus(node.id);
-              pick(node);
-            }}
-          >
-            <div
-              className={styles.treeRow}
-              data-size={size}
-              data-selected={current === node.id}
-              aria-disabled={node.disabled || undefined}
+  const row = (
+    { node, level, setSize, position }: TreeEntry,
+    flat: boolean
+  ): React.ReactElement => {
+    const checked = checkable ? checkState(node) : undefined;
+    const isOpen = openIds.has(node.id);
+    return withMenu(
+      node,
+      <li
+        key={node.id}
+        ref={(element) => {
+          if (element) {
+            targets.current.set(node.id, element);
+            return;
+          }
+          const previous = targets.current.get(node.id);
+          if (previous?.contains(document.activeElement)) lostFocus.current = true;
+          targets.current.delete(node.id);
+        }}
+        role="treeitem"
+        aria-level={level}
+        aria-setsize={setSize}
+        aria-posinset={position}
+        aria-expanded={expandable(node, foldersOnly) ? isOpen : undefined}
+        aria-selected={checkable ? undefined : current === node.id}
+        aria-checked={checked === "indeterminate" ? "mixed" : checked}
+        aria-disabled={node.disabled || undefined}
+        aria-label={node.label ?? node.name}
+        tabIndex={focusId === node.id ? 0 : -1}
+        data-row-item={flat ? node.id : undefined}
+        style={flat ? ({ "--cipher-tree-depth": level - 1 } as React.CSSProperties) : undefined}
+        onFocus={(event) => {
+          // A control inside the row, such as a meta button, holds focus too, so the row stays mounted.
+          if (
+            event.target === event.currentTarget ||
+            (event.target instanceof Element &&
+              event.target.closest('[role="treeitem"]') === event.currentTarget)
+          )
+            setFocused(node.id);
+        }}
+        onKeyDown={(event) => onKey(event, node)}
+        onClick={(event) => {
+          event.stopPropagation();
+          const control =
+            event.target instanceof Element
+              ? event.target.closest("button, a[href], input, select, textarea")
+              : null;
+          if (control && event.currentTarget.contains(control)) return;
+          focus(node.id);
+          activate(node);
+        }}
+      >
+        <div
+          className={styles.treeRow}
+          data-size={size}
+          data-selected={current === node.id}
+          data-muted={node.muted || undefined}
+          aria-disabled={node.disabled || undefined}
+        >
+          {expandable(node, foldersOnly) && (
+            <button
+              type="button"
+              tabIndex={-1}
+              disabled={node.disabled}
+              aria-label={`${openIds.has(node.id) ? "Collapse" : "Expand"} ${node.name}`}
+              aria-expanded={openIds.has(node.id)}
+              aria-controls={flat ? undefined : `${uid}-${node.id}`}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={(event) => {
+                event.stopPropagation();
+                focus(node.id);
+                expand(node.id, !openIds.has(node.id));
+              }}
             >
-              {expandable(node, foldersOnly) && (
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  disabled={node.disabled}
-                  aria-label={`${open.includes(node.id) ? "Collapse" : "Expand"} ${node.name}`}
-                  aria-expanded={open.includes(node.id)}
-                  aria-controls={`${uid}-${node.id}`}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    focus(node.id);
-                    expand(node.id, !open.includes(node.id));
-                  }}
-                >
-                  {" "}
-                  {open.includes(node.id) ? "▾" : "▸"}{" "}
-                </button>
-              )}
-              <Icon
-                icon={
-                  node.icon ??
-                  (folder(node) ? (open.includes(node.id) ? "folder-open" : "folder") : "file")
+              {" "}
+              {openIds.has(node.id) ? "▾" : "▸"}{" "}
+            </button>
+          )}
+          {checkable && (
+            <Checkbox
+              tabIndex={-1}
+              aria-hidden
+              checked={checked === true}
+              indeterminate={checked === "indeterminate"}
+              disabled={!canCheck(node)}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={(event) => {
+                event.stopPropagation();
+                focus(node.id);
+              }}
+              onCheckedChange={() => toggleCheck(node)}
+            />
+          )}
+          <Icon
+            icon={
+              node.icon ??
+              (folder(node) ? (openIds.has(node.id) ? "folder-open" : "folder") : "file")
+            }
+            className={
+              (node.icon === undefined && folder(node)) ||
+              node.icon === "folder" ||
+              node.icon === "folder-open"
+                ? styles.treeFolder
+                : undefined
+            }
+          />
+          {editing === node.id ? (
+            <Input
+              size="xs"
+              aria-label={`Rename ${node.name}`}
+              defaultValue={node.name}
+              aria-busy={renamePending || undefined}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${uid}-${node.id}-error` : undefined}
+              className={styles.treeRename}
+              data-cipher-escape-owner=""
+              ref={(input: HTMLInputElement | null) => {
+                if (!input || input.dataset.ready) return;
+                input.dataset.ready = "true";
+                input.focus();
+                const dot = folder(node) ? -1 : node.name.lastIndexOf(".");
+                input.setSelectionRange(0, dot > 0 ? dot : node.name.length);
+              }}
+              onClick={(event) => event.stopPropagation()}
+              onContextMenu={(event) => event.stopPropagation()}
+              onKeyDown={(event) => {
+                event.stopPropagation();
+                if (event.nativeEvent.isComposing) return;
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  commitRename(node, event.currentTarget);
+                } else if (event.key === "Escape") {
+                  event.preventDefault();
+                  stopRename(node.id);
                 }
-                className={
-                  (node.icon === undefined && folder(node)) ||
-                  node.icon === "folder" ||
-                  node.icon === "folder-open"
-                    ? styles.treeFolder
-                    : undefined
-                }
-              />
-              {editing === node.id ? (
-                <Input
-                  size="xs"
-                  aria-label={`Rename ${node.name}`}
-                  defaultValue={node.name}
-                  aria-busy={renamePending || undefined}
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? `${uid}-${node.id}-error` : undefined}
-                  className={styles.treeRename}
-                  data-cipher-escape-owner=""
-                  ref={(input: HTMLInputElement | null) => {
-                    if (!input || input.dataset.ready) return;
-                    input.dataset.ready = "true";
-                    input.focus();
-                    const dot = folder(node) ? -1 : node.name.lastIndexOf(".");
-                    input.setSelectionRange(0, dot > 0 ? dot : node.name.length);
-                  }}
-                  onClick={(event) => event.stopPropagation()}
-                  onContextMenu={(event) => event.stopPropagation()}
-                  onKeyDown={(event) => {
-                    event.stopPropagation();
-                    if (event.nativeEvent.isComposing) return;
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      commitRename(node, event.currentTarget);
-                    } else if (event.key === "Escape") {
-                      event.preventDefault();
-                      stopRename(node.id);
-                    }
-                  }}
-                  onChange={() => setRenameError(undefined)}
-                  onBlur={(event) => {
-                    if (!error) commitRename(node, event.currentTarget);
-                  }}
-                />
-              ) : (
-                <span className={styles.treeName} title={node.name}>
-                  {truncate === "middle" ? (
-                    <MiddleTruncate text={node.name} keepEnd={8} />
-                  ) : (
-                    node.name
-                  )}
-                </span>
-              )}
-              {editing === node.id && error ? (
-                <span
-                  id={`${uid}-${node.id}-error`}
-                  role="alert"
-                  title={error}
-                  className={styles.treeError}
-                >
-                  {error}
-                </span>
-              ) : (
-                node.meta && <span className={styles.treeMeta}>{node.meta}</span>
-              )}
-              {renderActions && editing !== node.id && (
-                <span
-                  className={styles.treeActions}
-                  onClick={(event) => event.stopPropagation()}
-                  onKeyDown={(event) => event.stopPropagation()}
-                >
-                  {renderActions(node)}
-                </span>
-              )}
-            </div>
-            {expandable(node, foldersOnly) && (
-              <AnimatedCollapse open={open.includes(node.id)} lazy>
-                <ul role="group" id={`${uid}-${node.id}`}>
-                  {render(node.children ?? [], level + 1)}
-                </ul>
-              </AnimatedCollapse>
-            )}
-          </li>
-        )
-      );
+              }}
+              onChange={() => setRenameError(undefined)}
+              onBlur={(event) => {
+                if (!error) commitRename(node, event.currentTarget);
+              }}
+            />
+          ) : (
+            <span className={styles.treeName} title={node.name}>
+              {truncate === "middle" ? <MiddleTruncate text={node.name} keepEnd={8} /> : node.name}
+            </span>
+          )}
+          {editing === node.id && error ? (
+            <span
+              id={`${uid}-${node.id}-error`}
+              role="alert"
+              title={error}
+              className={styles.treeError}
+            >
+              {error}
+            </span>
+          ) : (
+            node.meta && <span className={styles.treeMeta}>{node.meta}</span>
+          )}
+          {renderActions && editing !== node.id && (
+            <span
+              className={styles.treeActions}
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              {renderActions(node)}
+            </span>
+          )}
+        </div>
+        {!flat && expandable(node, foldersOnly) && (
+          <AnimatedCollapse open={isOpen} lazy>
+            <ul role="group" id={`${uid}-${node.id}`}>
+              {render(node.children ?? [], level + 1)}
+            </ul>
+          </AnimatedCollapse>
+        )}
+      </li>
+    );
+  };
+  const render = (nodes: readonly FileTreeNode[], level: number): React.ReactNode => {
+    const shown = nodes.filter((node) => !foldersOnly || folder(node));
+    return shown.map((node, index) =>
+      row({ node, parent: null, level, setSize: shown.length, position: index + 1 }, false)
+    );
+  };
   return visible.length ? (
     <ul
       ref={tree}
       role="tree"
       aria-label={label}
+      aria-multiselectable={checkable || undefined}
       data-slot="file-tree"
       data-size={size}
       data-scroll-fade="both"
+      data-row-window={windowed ? "" : undefined}
       className={styles.tree}
       style={{ maxHeight }}
       onFocusCapture={() => {
@@ -468,7 +634,23 @@ export function FileTree({
           focusWithin.current = false;
       }}
     >
-      {render(items, 1)}
+      {windowed
+        ? rowWindow.items.map((item) => {
+            if (item.type === "gap")
+              return (
+                <li
+                  key={`\u0000gap:${item.id}`}
+                  role="none"
+                  aria-hidden
+                  data-row-gap=""
+                  ref={item.anchor ? rowWindow.anchorRef : undefined}
+                  style={{ height: item.height }}
+                />
+              );
+            const entry = visible[item.index];
+            return entry ? row(entry, true) : null;
+          })
+        : render(items, 1)}
     </ul>
   ) : (
     <div className={styles.empty}>
