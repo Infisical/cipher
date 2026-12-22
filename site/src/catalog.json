@@ -2162,6 +2162,10 @@
         "module": "row-link/row-button"
       },
       {
+        "title": "Rows with badges",
+        "module": "row-link/badges"
+      },
+      {
         "title": "Links that open a sheet over the page",
         "module": "row-link/panel-link"
       },

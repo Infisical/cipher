@@ -4,9 +4,11 @@ import * as React from "react";
 
 import { cn, titleIfClamped } from "../lib/utils";
 
+import { Icon } from "./icon";
+
 import styles from "./name-line.module.css";
 
-/** One line of media, name, badges and trailing content. Under pressure the badges give way first (use Badge collapse), then the name truncates to 12ch, or its full width when shorter, then each badge that no longer fits hides whole, and only then does the name shrink further; the trailing content always stays whole. The full name shows on hover, or title when given, such as an unabbreviated value. */
+/** One line of media, name, badges and trailing content. Under pressure the badges give way first (use Badge collapse), then the name truncates to 12ch, or its full width when shorter, then each badge that no longer fits hides whole, and only then does the name shrink further; the trailing content always stays whole. The full name shows on hover, or title when given, such as an unabbreviated value. A RowLink or RowButton name with badges shows its hover glyph after the badges. */
 export function NameLine({
   media,
   badges,
@@ -26,7 +28,17 @@ export function NameLine({
   const nameRef = React.useRef<HTMLSpanElement>(null);
   const mainRef = React.useRef<HTMLSpanElement>(null);
   const badgesRef = React.useRef<HTMLSpanElement>(null);
+  const glyphRef = React.useRef<SVGSVGElement>(null);
   const hasBadges = Boolean(badges);
+  const [glyph, setGlyph] = React.useState<"chev-right" | "expand">();
+  React.useLayoutEffect(() => {
+    const name = nameRef.current;
+    if (!hasBadges || !name) return setGlyph(undefined);
+    const own = name.querySelector(
+      "[data-row-link]:not([data-disabled]) > [data-row-link-chevron], [data-row-button] > [data-row-button-glyph]"
+    );
+    setGlyph(own ? (own.hasAttribute("data-row-button-glyph") ? "expand" : "chev-right") : undefined);
+  });
   React.useLayoutEffect(() => {
     const main = mainRef.current;
     const group = badgesRef.current;
@@ -34,11 +46,14 @@ export function NameLine({
     if (!main || !group || !name) return;
     const fit = () => {
       const edge = main.getBoundingClientRect();
+      const reserve = glyphRef.current
+        ? glyphRef.current.getBoundingClientRect().width + parseFloat(getComputedStyle(main).columnGap)
+        : 0;
       for (const badge of Array.from(group.children)) {
         const box = badge.getBoundingClientRect();
         badge.toggleAttribute(
           "data-clipped",
-          box.right > edge.right + 0.5 || box.left < edge.left - 0.5
+          box.right > edge.right - reserve + 0.5 || box.left < edge.left - 0.5
         );
       }
     };
@@ -52,9 +67,15 @@ export function NameLine({
       resize.disconnect();
       mutation.disconnect();
     };
-  }, [hasBadges]);
+  }, [hasBadges, glyph]);
   return (
-    <div ref={ref} data-slot="name-line" className={cn(styles.line, className)} {...props}>
+    <div
+      ref={ref}
+      data-slot="name-line"
+      data-glyph={glyph ? "" : undefined}
+      className={cn(styles.line, className)}
+      {...props}
+    >
       {media && (
         <span data-slot="name-line-media" className={styles.media}>
           {media}
@@ -81,6 +102,15 @@ export function NameLine({
           <span ref={badgesRef} data-slot="name-line-badges" className={styles.badges}>
             {badges}
           </span>
+        )}
+        {glyph && (
+          <Icon
+            ref={glyphRef}
+            name={glyph}
+            aria-hidden
+            data-slot="name-line-glyph"
+            className={styles.glyph}
+          />
         )}
       </span>
       {trailing && (
