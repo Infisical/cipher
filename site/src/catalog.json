@@ -1220,6 +1220,10 @@
       {
         "title": "Folder picker and selected path",
         "module": "file-tree/picker"
+      },
+      {
+        "title": "Checkboxes and windowed rows",
+        "module": "file-tree/windowed"
       }
     ]
   },

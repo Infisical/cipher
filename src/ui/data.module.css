@@ -583,8 +583,23 @@
 .treeFolder {
   color: var(--cipher-folder);
 }
-.treeRow[aria-disabled="true"] .treeFolder {
+.treeRow[aria-disabled="true"] .treeFolder,
+.treeRow[data-muted] .treeFolder {
   color: inherit;
+}
+.treeRow[data-muted] {
+  color: var(--cipher-muted);
+}
+/* A windowed tree renders its rows flat, so each row draws the indent and guide lines that nested groups draw. */
+.tree[data-row-window] > [role="treeitem"] {
+  --cipher-tree-indent: calc(var(--cipher-space-16) + 1px);
+  padding-inline-start: calc(var(--cipher-tree-depth, 0) * var(--cipher-tree-indent));
+  background: repeating-linear-gradient(
+      to right,
+      var(--cipher-line) 0 1px,
+      transparent 1px var(--cipher-tree-indent)
+    )
+    0 0 / calc(var(--cipher-tree-depth, 0) * var(--cipher-tree-indent)) 100% no-repeat;
 }
 .treeName {
   overflow: hidden;
@@ -1711,7 +1726,7 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
   letter-spacing: var(--cipher-type-mono-letter-spacing);
 }
 
-.treeRow > button {
+.treeRow > button:not([data-slot="checkbox"]) {
   appearance: none;
   background: none;
   border: 0;
@@ -1720,7 +1735,7 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
   min-width: var(--cipher-space-16);
   font: inherit;
 }
-.treeRow > button:focus-visible {
+.treeRow > button:not([data-slot="checkbox"]):focus-visible {
   outline: 2px solid var(--cipher-ink);
   outline-offset: -2px;
 }

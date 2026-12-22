@@ -13,14 +13,17 @@ export const ROW_WINDOW_THRESHOLD = 100;
 const OVERSCAN = 10;
 
 export type RowWindowItem =
-  | { type: "row"; index: number }
-  | { type: "gap"; id: string; height: number; anchor: boolean };
+  { type: "row"; index: number } | { type: "gap"; id: string; height: number; anchor: boolean };
 
 const isPage = (element: Element) =>
   element === document.scrollingElement || element === document.documentElement;
 
-const scrollerOf = (table: HTMLElement) => {
-  for (let element = table.parentElement; element; element = element.parentElement) {
+// The rows of a list sit directly inside the element that carries this attribute.
+const LIST = "[data-row-window]";
+const ownerOf = (row: Element) => row.parentElement?.closest<HTMLElement>(`table, ${LIST}`);
+
+const scrollerOf = (container: HTMLElement) => {
+  for (let element: HTMLElement | null = container; element; element = element.parentElement) {
     // A table container scrolls sideways, which also computes its overflow-y to auto, so an
     // ancestor counts only when its content is taller than it is.
     if (
@@ -32,11 +35,17 @@ const scrollerOf = (table: HTMLElement) => {
   return (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
 };
 
-const itemRow = (target: EventTarget | null, table: HTMLElement) => {
-  let row = target instanceof Element ? target.closest<HTMLElement>("tr") : null;
-  while (row && row.closest("table") !== table) row = row.parentElement?.closest("tr") ?? null;
+const itemRow = (target: EventTarget | null, container: HTMLElement) => {
+  let row = target instanceof Element ? target.closest<HTMLElement>("[data-row-item]") : null;
+  while (row && ownerOf(row) !== container)
+    row = row.parentElement?.closest<HTMLElement>("[data-row-item]") ?? null;
   return row?.dataset.rowItem;
 };
+
+const rowGroups = (container: HTMLElement): Element[][] =>
+  container instanceof HTMLTableElement
+    ? Array.from(container.tBodies).map((body) => Array.from(body.rows))
+    : [Array.from(container.children)];
 
 // The page scrolls on the document, so its scroll events never reach the element.
 const observeOffset = (
@@ -77,23 +86,30 @@ const observeRect = (
 const anchorClaims = new WeakMap<HTMLElement, { count: number; previous: string }>();
 
 /**
- * Windows the rows of a table against whatever scrolls it: the table's own container when that
- * is capped, a scroll area around it, or the page. An item is a row carrying data-row-item (its
- * key) plus the rows after it that carry the same key, such as an expanded row's detail, and
- * items may sit in several tbody elements. Render `items` in order: a gap is a spacer row, and
- * `anchorRef` goes on whatever element starts the rows (the first gap, or the first tbody).
+ * Windows the rows of a table, or of a list marked with data-row-window, against whatever scrolls
+ * it: the list itself or the table's own container when that is capped, a scroll area around it,
+ * or the page. An item is a row carrying data-row-item (its key) plus the rows after it that carry
+ * the same key, such as an expanded row's detail, and a table's items may sit in several tbody
+ * elements. A list's rows are its direct children. Render `items` in order: a gap is a spacer row,
+ * and `anchorRef` goes on whatever element starts the rows (the first gap, or the first tbody).
  */
 export function useRowWindow({
   enabled,
   keys,
   keepMounted,
   track = true,
+  holdTouched = true,
   estimate = 40
 }: {
   enabled: boolean;
   /** false when the rows can never be windowed, so presses and focus need no record. */
   track?: boolean;
   keys: readonly string[];
+  /**
+   * false when a pressed or focused row holds no state of its own beyond what keepMounted names,
+   * so it can leave the window like any other row.
+   */
+  holdTouched?: boolean;
   /** Rows to keep mounted that the user may never press or focus. */
   keepMounted?: readonly string[];
   estimate?: number;
@@ -106,7 +122,7 @@ export function useRowWindow({
   // focus inside it, so a row touched that way stays mounted.
   const [touched, setTouched] = React.useState<readonly string[]>([]);
   // Rows touched before the table grew long enough to window, kept without re-rendering it.
-  const earlier = React.useRef(new Map<string, WeakSet<HTMLTableElement>>());
+  const earlier = React.useRef(new Map<string, WeakSet<HTMLElement>>());
   const windowed = enabled && !printing && keys.length > 0;
   const signature = JSON.stringify(keys);
   const heldSignature = JSON.stringify(keepMounted ?? []);
@@ -118,7 +134,7 @@ export function useRowWindow({
     () => new Map((JSON.parse(signature) as string[]).map((key, index) => [key, index])),
     [signature]
   );
-  const table = anchor?.closest("table") ?? null;
+  const table = anchor?.closest<HTMLElement>(`table, ${LIST}`) ?? null;
   const held = React.useMemo(
     () =>
       windowed
@@ -141,12 +157,15 @@ export function useRowWindow({
     if (windowed || !track || !indexByKey.size) return undefined;
     const touch = (event: Event) => {
       for (
-        let row = event.target instanceof Element ? event.target.closest("tr") : null;
+        let row =
+          event.target instanceof Element
+            ? event.target.closest<HTMLElement>("[data-row-item]")
+            : null;
         row;
-        row = row.parentElement?.closest("tr") ?? null
+        row = row.parentElement?.closest<HTMLElement>("[data-row-item]") ?? null
       ) {
         const key = row.dataset.rowItem;
-        const from = row.closest("table");
+        const from = ownerOf(row);
         if (from && key !== undefined && indexByKey.has(key))
           earlier.current.set(key, (earlier.current.get(key) ?? new WeakSet()).add(from));
       }
@@ -186,14 +205,12 @@ export function useRowWindow({
   });
 
   const measure = React.useCallback(() => {
-    const table = anchor?.closest("table");
+    const table = anchor?.closest<HTMLElement>(`table, ${LIST}`);
     if (!anchor || !table) return;
     const area = scrollerOf(table);
     setScroller((current) => (current === area ? current : area));
     const areaTop = isPage(area) ? 0 : area.getBoundingClientRect().top + area.clientTop;
-    const nextMargin = Math.round(
-      anchor.getBoundingClientRect().top - areaTop + area.scrollTop
-    );
+    const nextMargin = Math.round(anchor.getBoundingClientRect().top - areaTop + area.scrollTop);
     setMargin((current) => (current === nextMargin ? current : nextMargin));
     let index: number | undefined;
     let key: string | undefined;
@@ -205,9 +222,9 @@ export function useRowWindow({
       index = undefined;
       key = undefined;
     };
-    Array.from(table.tBodies).forEach((body) => {
-      Array.from(body.rows).forEach((row) => {
-        const next = row.dataset.rowItem;
+    rowGroups(table).forEach((rows) => {
+      rows.forEach((row) => {
+        const next = row instanceof HTMLElement ? row.dataset.rowItem : undefined;
         if (next !== key) {
           flush();
           key = next;
@@ -225,7 +242,7 @@ export function useRowWindow({
   });
 
   React.useLayoutEffect(() => {
-    const table = anchor?.closest("table");
+    const table = anchor?.closest<HTMLElement>(`table, ${LIST}`);
     if (!windowed || !table) return undefined;
     const observer = new ResizeObserver(measure);
     observer.observe(table);
@@ -234,7 +251,7 @@ export function useRowWindow({
     // except for a sibling directly inside the scroller, whose own size is what changes.
     const area = scrollerOf(table);
     for (
-      let node = table.parentElement;
+      let node = table === area ? null : table.parentElement;
       node && node !== area && node !== document.documentElement;
       node = node.parentElement
     )
@@ -249,6 +266,7 @@ export function useRowWindow({
       children.observe(area, { childList: true });
     }
     const touch = (event: Event) => {
+      if (!holdTouched) return;
       const key = itemRow(event.target, table);
       if (key === undefined) return;
       // After the event: re-rendering the rows while a press is still being dispatched keeps the
@@ -266,7 +284,7 @@ export function useRowWindow({
       table.removeEventListener("focusin", touch);
       table.removeEventListener("pointerdown", touch, true);
     };
-  }, [windowed, anchor, measure]);
+  }, [windowed, anchor, measure, holdTouched]);
 
   React.useLayoutEffect(() => {
     if (!windowed || !scroller) return undefined;
@@ -331,8 +349,7 @@ export function useRowWindow({
   const virtual = ranged.length
     ? ranged
     : held.map((index) => {
-        const start =
-          virtualizer.measurementsCache[index]?.start ?? margin + index * estimate;
+        const start = virtualizer.measurementsCache[index]?.start ?? margin + index * estimate;
         return { index, start, end: start + sizeOf(index) };
       });
   const mounted = new Set(virtual.map((item) => item.index));
