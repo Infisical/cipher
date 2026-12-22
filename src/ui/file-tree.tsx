@@ -41,8 +41,8 @@ export interface FileTreeProps {
   empty?: React.ReactNode;
   /**
    * A checkbox on every row, for picking many. Checking a folder checks it and every row under it
-   * that isn't disabled; a folder with only some of those checked reads as mixed. A click, Enter or
-   * Space checks the row instead of selecting it.
+   * that isn't disabled; a folder with only some of those checked reads as mixed. Rows under a
+   * disabled folder can't be checked. A click, Enter or Space checks the row instead of selecting it.
    */
   checkable?: boolean;
   checkedIds?: readonly string[];
@@ -204,6 +204,21 @@ export function FileTree({
     checkGroups.set(node, ids);
     return ids;
   };
+  const blocked = React.useMemo(() => {
+    const ids = new Set<string>();
+    const block = (nodes: readonly FileTreeNode[]) =>
+      nodes.forEach((node) => {
+        ids.add(node.id);
+        block(node.children ?? []);
+      });
+    const visit = (nodes: readonly FileTreeNode[]) =>
+      nodes.forEach((node) =>
+        node.disabled ? block(node.children ?? []) : visit(node.children ?? [])
+      );
+    if (checkable) visit(items);
+    return ids;
+  }, [checkable, items]);
+  const canCheck = (node: FileTreeNode) => !blocked.has(node.id) && checkGroup(node).length > 0;
   const checkState = (node: FileTreeNode): boolean | "indeterminate" => {
     const ids = checkGroup(node);
     const count = ids.reduce((sum, id) => sum + (checkedSet.has(id) ? 1 : 0), 0);
@@ -211,14 +226,22 @@ export function FileTree({
     return count === ids.length ? true : "indeterminate";
   };
   const toggleCheck = (node: FileTreeNode) => {
+    if (!canCheck(node)) return;
     const ids = checkGroup(node);
-    if (!ids.length) return;
     if (checkState(node) === true) {
       const removed = new Set(ids);
       setCheckedList(checkedList.filter((id) => !removed.has(id)));
     } else setCheckedList([...checkedList, ...ids.filter((id) => !checkedSet.has(id))]);
   };
-  const windowed = virtual === true || (virtual !== false && visible.length > ROW_WINDOW_THRESHOLD);
+  const lastWindowed = React.useRef<boolean | null>(null);
+  // Switching modes remounts every row, which would drop a rename draft.
+  const windowed =
+    editing != null && lastWindowed.current !== null
+      ? lastWindowed.current
+      : virtual === true || (virtual !== false && visible.length > ROW_WINDOW_THRESHOLD);
+  React.useLayoutEffect(() => {
+    lastWindowed.current = windowed;
+  });
   const rowWindow = useRowWindow({
     enabled: windowed,
     track: false,
@@ -286,7 +309,7 @@ export function FileTree({
       expand(node.id, !openIds.has(node.id));
   };
   const activate = (node: FileTreeNode) => {
-    if (checkable && checkGroup(node).length) toggleCheck(node);
+    if (checkable && canCheck(node)) toggleCheck(node);
     else pick(node);
   };
   const startRename = (id: string) => {
@@ -436,7 +459,13 @@ export function FileTree({
         data-row-item={flat ? node.id : undefined}
         style={flat ? ({ "--cipher-tree-depth": level - 1 } as React.CSSProperties) : undefined}
         onFocus={(event) => {
-          if (event.target === event.currentTarget) setFocused(node.id);
+          // A control inside the row, such as a meta button, holds focus too, so the row stays mounted.
+          if (
+            event.target === event.currentTarget ||
+            (event.target instanceof Element &&
+              event.target.closest('[role="treeitem"]') === event.currentTarget)
+          )
+            setFocused(node.id);
         }}
         onKeyDown={(event) => onKey(event, node)}
         onClick={(event) => {
@@ -482,7 +511,7 @@ export function FileTree({
               aria-hidden
               checked={checked === true}
               indeterminate={checked === "indeterminate"}
-              disabled={!checkGroup(node).length}
+              disabled={!canCheck(node)}
               onMouseDown={(event) => event.preventDefault()}
               onClick={(event) => {
                 event.stopPropagation();
@@ -610,7 +639,7 @@ export function FileTree({
             if (item.type === "gap")
               return (
                 <li
-                  key={item.id}
+                  key={`\u0000gap:${item.id}`}
                   role="none"
                   aria-hidden
                   data-row-gap=""
