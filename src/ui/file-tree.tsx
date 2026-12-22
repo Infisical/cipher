@@ -309,7 +309,7 @@ export function FileTree({
       expand(node.id, !openIds.has(node.id));
   };
   const activate = (node: FileTreeNode) => {
-    if (checkable && canCheck(node)) toggleCheck(node);
+    if (checkable) toggleCheck(node);
     else pick(node);
   };
   const startRename = (id: string) => {
