@@ -1262,6 +1262,10 @@
         "module": "filter-bar/query-suggestions"
       },
       {
+        "title": "Query terms or a plain question in one search field",
+        "module": "filter-bar/query-free-text"
+      },
+      {
         "title": "Warnings on filters that need attention",
         "module": "filter-bar/warnings"
       },

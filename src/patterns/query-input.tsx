@@ -79,6 +79,12 @@ const fieldNamed = (fields: readonly FilterBarField[], name: string) =>
       entry.key.toLowerCase() === name || entry.label.toLowerCase().replace(/\s+/g, "") === name
   );
 
+const namesField = (fields: readonly FilterBarField[], text: string) =>
+  tokens(text).found.some(({ text: term }) => {
+    const colon = term.indexOf(":");
+    return colon > 0 && Boolean(fieldNamed(fields, term.slice(0, colon).toLowerCase()));
+  });
+
 const listed = (values: readonly string[]) =>
   values.length > 6
     ? `${values.slice(0, 6).join(", ")} and ${values.length - 6} more`
@@ -307,6 +313,10 @@ export type QueryInputProps = {
   placeholder?: string;
   /** A message per field key for a filter that applies but needs attention, such as the warnings passed to FilterBar. Its terms get a warn underline and the messages show below the field. */
   warnings?: Readonly<Partial<Record<string, string>>>;
+  /** Called on Enter or Apply with text that names no field at all, such as a question in plain words, instead of showing a parse error. The text stays in the field until value changes, so remount the field (with a key) to clear it once the text is handled. */
+  onText?: (text: string) => void;
+  /** While onText's text is being handled: the Apply button shows a spinner. */
+  pending?: boolean;
   ref?: React.Ref<HTMLTextAreaElement>;
 };
 
@@ -317,6 +327,8 @@ export function QueryInput({
   onChange,
   placeholder,
   warnings,
+  onText,
+  pending,
   ref
 }: QueryInputProps) {
   const applied = formatQuery(fields, value);
@@ -426,7 +438,14 @@ export function QueryInput({
     pendingCaret.current = suggestion.caret;
   };
   const submit = () => {
+    if (pending) return;
     const result = parseQuery(fields, text);
+    if ("error" in result && onText && !namesField(fields, text)) {
+      setError(null);
+      setDismissed(true);
+      onText(text.trim());
+      return;
+    }
     if ("error" in result) {
       setError(result.error);
       return;
@@ -515,7 +534,13 @@ export function QueryInput({
               }}
             />
             {dirty && (
-              <Button variant="ghost" size="xs" className={styles.apply} onClick={submit}>
+              <Button
+                variant="ghost"
+                size="xs"
+                className={styles.apply}
+                loading={pending}
+                onClick={submit}
+              >
                 Apply
               </Button>
             )}
