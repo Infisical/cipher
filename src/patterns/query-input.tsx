@@ -438,6 +438,7 @@ export function QueryInput({
     pendingCaret.current = suggestion.caret;
   };
   const submit = () => {
+    if (pending) return;
     const result = parseQuery(fields, text);
     if ("error" in result && onText && !namesField(fields, text)) {
       setError(null);

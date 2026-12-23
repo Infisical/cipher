@@ -32,7 +32,11 @@ export default function Example() {
   const [filters, setFilters] = useState<FilterBarFilter[]>([]);
   const [pending, setPending] = useState(false);
   const [answered, setAnswered] = useState("");
-  const apply = (added: FilterBarFilter[]) => setFilters((current) => merge(current, added));
+  const [round, setRound] = useState(0);
+  const apply = (added: FilterBarFilter[]) => {
+    setFilters((current) => merge(current, added));
+    setRound((current) => current + 1);
+  };
   return (
     <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
       <FilterBar
@@ -44,7 +48,7 @@ export default function Example() {
         onChange={setFilters}
         search={
           <QueryInput
-            key={JSON.stringify(filters)}
+            key={round}
             label="Search or ask"
             fields={fields}
             value={[]}
