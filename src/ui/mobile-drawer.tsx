@@ -14,7 +14,11 @@ type MobileDrawerProps =
   | { mobile?: undefined; mobileTitle?: undefined }
   | { mobile: "drawer"; mobileTitle: React.ReactNode };
 
-/** The bottom drawer behind mobile="drawer" on Popover and HoverCard. Use a Sheet for a standalone drawer. */
+/**
+ * The bottom drawer behind mobile="drawer" on Popover and HoverCard. Use a Sheet for a standalone
+ * drawer. The title always names it: an aria-labelledby on the anchored panel can point at a
+ * PopoverTitle that doesn't render here.
+ */
 function MobileDrawer({
   title,
   open,
@@ -23,6 +27,8 @@ function MobileDrawer({
   children,
   onOpenAutoFocus,
   onCloseAutoFocus,
+  "aria-label": _label,
+  "aria-labelledby": _labelledBy,
   ...props
 }: Omit<
   React.ComponentPropsWithRef<typeof SheetContent>,
