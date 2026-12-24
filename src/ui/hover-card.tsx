@@ -29,12 +29,19 @@ function HoverCardContent({
   align = "center",
   sideOffset = 4,
   width = "default",
+  flush,
   ref,
   children,
   ...props
 }: React.ComponentProps<typeof HoverCardPrimitive.Content> & {
   /** default is size-popover; sm and md are size-sheet-sm and size-sheet-md, for a table or raw payload; content fits its content up to size-dialog-wide. Every width shrinks to the space available. */
   width?: "default" | "sm" | "md" | "content";
+  /**
+   * Drops the padding so the content reaches the edges. Defaults to on when a DataTable or Table is
+   * the only content, and off otherwise; false keeps the padding around a lone table. Name a flush
+   * hover card that has no title with aria-label.
+   */
+  flush?: boolean;
 }) {
   return (
     <HoverCardPrimitive.Portal container={usePortalContainer()} data-slot="hover-card-portal">
@@ -42,6 +49,7 @@ function HoverCardContent({
         ref={ref}
         data-slot="hover-card-content"
         data-width={width}
+        data-flush={flush}
         collisionPadding={collisionPadding}
         collisionBoundary={useCollisionBoundary()}
         align={align}

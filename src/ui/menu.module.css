@@ -56,6 +56,18 @@
     calc(100vw - 2 * var(--cipher-space-16))
   );
 }
+/* A lone table is its own frame, so it fills the card instead of sitting in a second ground. */
+.card:is(
+    [data-flush="true"],
+    :not([data-flush="false"]):has(
+        > :is([data-slot="data-table"], [data-slot="table-container"]):only-child
+      ),
+    :not([data-flush="false"]):has(
+        > .scroller > :is([data-slot="data-table"], [data-slot="table-container"]):only-child
+      )
+  ) {
+  padding: 0;
+}
 .card[data-size="feed"] {
   width: min(var(--cipher-size-feed-width), var(--radix-popper-available-width, 100vw));
   height: min(var(--cipher-size-feed-height), var(--radix-popper-available-height, 100dvh));

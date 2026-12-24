@@ -2052,6 +2052,10 @@
       {
         "title": "Feed size for a panel reopened to scan, like notifications",
         "module": "popover/feed"
+      },
+      {
+        "title": "A table on its own fills the popover; flush={false} keeps the padding",
+        "module": "popover/table"
       }
     ]
   },
