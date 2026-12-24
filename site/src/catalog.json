@@ -1440,6 +1440,10 @@
       {
         "title": "Widths",
         "module": "hover-card/widths"
+      },
+      {
+        "title": "mobile=\"drawer\" opens a bottom drawer on tap below 768px",
+        "module": "hover-card/mobile-drawer"
       }
     ]
   },
@@ -2056,6 +2060,10 @@
       {
         "title": "A table on its own fills the popover; flush={false} keeps the padding",
         "module": "popover/table"
+      },
+      {
+        "title": "mobile=\"drawer\" opens a bottom drawer below 768px",
+        "module": "popover/mobile-drawer"
       }
     ]
   },
