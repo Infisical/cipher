@@ -44,7 +44,12 @@ export default function Example() {
                 {flush === undefined ? "Secret syncs" : "With padding"}
               </Button>
             </UI.PopoverTrigger>
-            <UI.PopoverContent aria-label="Secret syncs" align="start" flush={flush}>
+            <UI.PopoverContent
+              aria-label="Secret syncs"
+              align="start"
+              flush={flush}
+              style={{ maxHeight: "none" }}
+            >
               <DataTable
                 label="Secret syncs"
                 rows={syncs}
