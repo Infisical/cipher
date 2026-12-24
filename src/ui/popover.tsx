@@ -258,6 +258,7 @@ function PopoverContent({
   sideOffset = 4,
   surface = "card",
   size,
+  flush,
   draggable = false,
   onEscapeKeyDown,
   onOpenAutoFocus,
@@ -276,6 +277,13 @@ function PopoverContent({
    * on the same open state, dismissed by swiping it down, tapping outside or Escape.
    */
   size?: "feed";
+  /**
+   * Drops the padding so the content reaches the edges. Defaults to on when a DataTable or Table is
+   * the only content, and off otherwise; false keeps the padding around a lone table. Name a flush
+   * popover that has no title with aria-label. A draggable popover always keeps its padding, which
+   * holds the drag handle.
+   */
+  flush?: boolean;
   draggable?: boolean;
 } & { ref?: React.Ref<React.ComponentRef<typeof PopoverPrimitive.Content>> }) {
   const escape = useOwnedEscape(ref, onEscapeKeyDown);
@@ -390,6 +398,7 @@ function PopoverContent({
           sideOffset={sideOffset}
           data-surface={surface}
           data-size={size}
+          data-flush={draggable ? false : flush}
           className={cn(
             "z-50",
             menu.surface,
