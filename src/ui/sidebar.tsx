@@ -563,6 +563,98 @@ const SidebarItems = ({
   </ul>
 );
 
+const SECTIONS_KEY = "cipher-sidebar-closed-sections";
+
+const readClosedSections = (): string[] => {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(SECTIONS_KEY) ?? "[]");
+    return Array.isArray(stored) ? stored.filter((entry) => typeof entry === "string") : [];
+  } catch {
+    return [];
+  }
+};
+
+const useSectionOpen = (label?: string) => {
+  const [open, setOpen] = React.useState(() => !label || !readClosedSections().includes(label));
+  const toggle = () => {
+    if (!label) return;
+    const next = !open;
+    setOpen(next);
+    try {
+      const others = readClosedSections().filter((entry) => entry !== label);
+      window.localStorage.setItem(
+        SECTIONS_KEY,
+        JSON.stringify(next ? others : [...others, label])
+      );
+    } catch {
+      /* storage unavailable: the section still toggles for this page */
+    }
+  };
+  return [open, toggle] as const;
+};
+
+const SidebarSectionBlock = ({
+  section,
+  current,
+  rail,
+  onNavigate
+}: {
+  section: SidebarSection;
+  current?: string;
+  rail: boolean;
+  onNavigate?: SidebarProps["onNavigate"];
+}) => {
+  const [open, toggle] = useSectionOpen(section.label);
+  const listId = React.useId();
+  const railGroup = rail && section.icon && section.label;
+  const items = (
+    <SidebarItems
+      items={
+        railGroup
+          ? [
+              {
+                id: `section-${section.label}`,
+                label: section.label as string,
+                icon: section.icon,
+                children: section.items
+              }
+            ]
+          : section.items
+      }
+      current={current}
+      rail={rail}
+      onNavigate={onNavigate}
+    />
+  );
+  if (!section.label || railGroup) return <div className={styles.section}>{items}</div>;
+  if (rail)
+    return (
+      <div className={styles.section}>
+        <p className={styles.sectionLabel}>
+          <span>{section.label}</span>
+        </p>
+        {items}
+      </div>
+    );
+  return (
+    <div className={styles.section}>
+      <button
+        type="button"
+        className={styles.sectionLabel}
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={toggle}
+      >
+        <span>{section.label}</span>
+        <Icon name="chev-down" size={12} className={styles.sectionChevron} />
+      </button>
+      <AnimatedCollapse open={open} id={listId}>
+        {items}
+      </AnimatedCollapse>
+    </div>
+  );
+};
+
 const moveFocus = (event: React.KeyboardEvent<HTMLElement>) => {
   if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
   const targets = [
@@ -1057,30 +1149,13 @@ const SidebarView = ({
               </div>
             )}
             {shownSections.map((section, index) => (
-              <div key={section.label ?? index} className={styles.section}>
-                {section.label && !(rail && section.icon) && (
-                  <p className={styles.sectionLabel}>
-                    <span>{section.label}</span>
-                  </p>
-                )}
-                <SidebarItems
-                  items={
-                    rail && section.icon && section.label
-                      ? [
-                          {
-                            id: `section-${section.label}`,
-                            label: section.label,
-                            icon: section.icon,
-                            children: section.items
-                          }
-                        ]
-                      : section.items
-                  }
-                  current={current}
-                  rail={rail}
-                  onNavigate={navigate}
-                />
-              </div>
+              <SidebarSectionBlock
+                key={section.label ?? index}
+                section={section}
+                current={current}
+                rail={rail}
+                onNavigate={navigate}
+              />
             ))}
             <ListHighlight />
           </div>
