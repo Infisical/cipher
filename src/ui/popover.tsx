@@ -20,6 +20,7 @@ import { useOwnedEscape } from "../lib/use-owned-escape";
 import { cn } from "../lib/utils";
 import { EmptySurface } from "./empty";
 import { Icon } from "./icon";
+import { MobileDrawer, type MobileDrawerProps } from "./mobile-drawer";
 
 import controls from "./controls.module.css";
 import menu from "./menu.module.css";
@@ -30,15 +31,24 @@ const PopoverOpenContext = React.createContext(false);
 const PopoverStateContext = React.createContext<{
   setOpen: (open: boolean) => void;
   trigger: React.RefObject<HTMLButtonElement | null>;
+  drawer?: { id: string; title: React.ReactNode };
 } | null>(null);
-const PopoverDrawerContext = React.createContext(false);
+/** Which drawer a PopoverTitle sits in: feed takes it as the dialog's title, titled already has one. */
+const PopoverDrawerContext = React.createContext<"feed" | "titled" | null>(null);
 
+/**
+ * With mobile="drawer", PopoverContent opens in a bottom drawer below 768px on the same open state.
+ * Its className, style and placement props size the anchored panel only and don't reach the drawer.
+ */
 function Popover({
   open,
   defaultOpen = false,
   onOpenChange,
+  mobile,
+  mobileTitle,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+}: React.ComponentProps<typeof PopoverPrimitive.Root> & MobileDrawerProps) {
+  const drawerId = React.useId();
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
   const current = open ?? uncontrolled;
   const trigger = React.useRef<HTMLButtonElement | null>(null);
@@ -48,7 +58,13 @@ function Popover({
   };
   return (
     <PopoverOpenContext value={current}>
-      <PopoverStateContext value={{ setOpen, trigger }}>
+      <PopoverStateContext
+        value={{
+          setOpen,
+          trigger,
+          drawer: mobile === "drawer" ? { id: drawerId, title: mobileTitle } : undefined
+        }}
+      >
         <PopoverPrimitive.Root
           data-slot="popover"
           open={current}
@@ -62,6 +78,7 @@ function Popover({
 
 function PopoverTrigger({ ref, ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
   const state = React.useContext(PopoverStateContext);
+  const open = React.useContext(PopoverOpenContext);
   return (
     <PopoverPrimitive.Trigger
       ref={(node) => {
@@ -76,6 +93,7 @@ function PopoverTrigger({ ref, ...props }: React.ComponentProps<typeof PopoverPr
         };
       }}
       data-slot="popover-trigger"
+      {...(state?.drawer && { "aria-controls": open ? state.drawer.id : undefined })}
       {...props}
     />
   );
@@ -243,7 +261,7 @@ function PopoverDrawer({
             }}
           >
             <div data-slot="popover-drawer-grabber" className={menu.feedGrabber} aria-hidden />
-            <PopoverDrawerContext value>{children}</PopoverDrawerContext>
+            <PopoverDrawerContext value="feed">{children}</PopoverDrawerContext>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
@@ -290,6 +308,7 @@ function PopoverContent({
   const container = usePortalContainer();
   const boundary = useCollisionBoundary();
   const open = React.useContext(PopoverOpenContext);
+  const state = React.useContext(PopoverStateContext);
   const [offset, setOffset] = React.useState(restingOffset);
   const [openedFor, setOpenedFor] = React.useState(open);
   if (open !== openedFor) {
@@ -359,7 +378,8 @@ function PopoverContent({
     </FrameScope>
   );
 
-  if (feed && narrow) {
+  const drawer = feed ? undefined : state?.drawer;
+  if (narrow && (feed || drawer)) {
     const {
       side,
       alignOffset,
@@ -371,6 +391,22 @@ function PopoverContent({
       collisionBoundary,
       ...drawerProps
     } = props;
+    if (state && drawer)
+      return (
+        <MobileDrawer
+          id={drawer.id}
+          {...drawerProps}
+          ref={escape.ref}
+          title={drawer.title}
+          open={open}
+          onOpenChange={state.setOpen}
+          trigger={state.trigger}
+          onOpenAutoFocus={onOpenAutoFocus}
+          onEscapeKeyDown={escape.onEscapeKeyDown}
+        >
+          <PopoverDrawerContext value="titled">{children}</PopoverDrawerContext>
+        </MobileDrawer>
+      );
     return (
       <PopoverDrawer
         {...drawerProps}
@@ -391,6 +427,7 @@ function PopoverContent({
       <PopoverPrimitive.Portal container={container}>
         <PopoverPrimitive.Content
           ref={escape.ref}
+          {...(state?.drawer && { id: state.drawer.id })}
           data-slot="popover-content"
           collisionPadding={collisionPadding}
           collisionBoundary={boundary}
@@ -474,7 +511,7 @@ function PopoverContent({
               </span>
             </button>
           )}
-          {layout}
+          <PopoverDrawerContext value={null}>{layout}</PopoverDrawerContext>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     </ScrimStateContext>
@@ -576,13 +613,16 @@ function PopoverFooter({ className, ref, ...props }: React.ComponentProps<"div">
 }
 PopoverFooter.displayName = "PopoverFooter";
 
+/** Doesn't render in a mobile="drawer" drawer, whose header already shows mobileTitle. */
 function PopoverTitle({
   className,
   children,
   ref,
   ...props
 }: React.ComponentPropsWithoutRef<"h2"> & { ref?: React.Ref<HTMLHeadingElement> }) {
-  const Title = React.useContext(PopoverDrawerContext) ? DialogPrimitive.Title : "h2";
+  const drawer = React.useContext(PopoverDrawerContext);
+  if (drawer === "titled") return null;
+  const Title = drawer === "feed" ? DialogPrimitive.Title : "h2";
   return (
     <Title ref={ref} data-slot="popover-title" className={cn("", className)} {...props}>
       {children}

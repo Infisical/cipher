@@ -159,6 +159,11 @@
     display: none;
   }
 }
+/* Leaves a strip of backdrop above a full drawer, so there is always somewhere to tap outside it. */
+.sheet.mobileDrawer[data-side="bottom"] {
+  max-height: calc(100dvh - var(--cipher-space-48));
+  padding-bottom: env(safe-area-inset-bottom);
+}
 .sheet[data-side="left"] {
   --cipher-sheet-from: -100% 0;
 }
