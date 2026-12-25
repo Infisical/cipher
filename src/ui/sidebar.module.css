@@ -364,7 +364,11 @@
   height: 1px;
   background: var(--cipher-line-soft);
 }
+button.sectionLabel::after {
+  margin-inline-end: calc(var(--cipher-space-8) + var(--cipher-space-sidebar-row-inset));
+}
 button.sectionLabel {
+  gap: var(--cipher-space-4);
   width: calc(100% + var(--cipher-space-8));
   border: 0;
   background: transparent;
@@ -380,8 +384,7 @@ button.sectionLabel:focus-visible {
 }
 .sectionChevron {
   flex: none;
-  order: 1;
-  margin-inline-end: var(--cipher-space-sidebar-row-inset);
+  margin-inline-start: -2px;
   transition-property: transform;
   transition-duration: var(--cipher-duration-slow);
   transition-timing-function: var(--cipher-ease-standard);
@@ -644,8 +647,8 @@ a.row[href] {
   color: var(--cipher-muted);
 }
 .row.back > .icon {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
 }
 .row.back:hover,
 .row.back:focus-visible {
@@ -669,9 +672,6 @@ a.row[href] {
 }
 .sidebar:not([data-collapsed]) .nav button.sectionLabel {
   width: 100%;
-}
-.sidebar:not([data-collapsed]) .nav .sectionChevron {
-  margin-inline-end: calc(var(--cipher-space-8) + var(--cipher-space-sidebar-row-inset));
 }
 .sidebar:not([data-collapsed]) .nav .children {
   padding-inline-start: 0;

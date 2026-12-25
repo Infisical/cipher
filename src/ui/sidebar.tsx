@@ -645,8 +645,8 @@ const SidebarSectionBlock = ({
         aria-controls={listId}
         onClick={toggle}
       >
-        <span>{section.label}</span>
         <Icon name="chev-down" size={12} className={styles.sectionChevron} />
+        <span>{section.label}</span>
       </button>
       <AnimatedCollapse open={open} id={listId}>
         {items}
