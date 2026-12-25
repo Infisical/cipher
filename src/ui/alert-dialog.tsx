@@ -145,7 +145,11 @@ function AlertDialogContent({
   );
   const busy = pending || loadingActions > 0;
   const guard = useDismissGuard(busy, { onEscapeKeyDown: escape.onEscapeKeyDown });
+  const { open } = React.useContext(ScrimStateContext);
   const [typed, setTyped] = React.useState("");
+  React.useLayoutEffect(() => {
+    setTyped("");
+  }, [open, confirmText]);
   const [hasMedia, setHasMedia] = React.useState(false);
   const toneValue = React.useMemo(() => ({ tone, claimMedia: setHasMedia }), [tone]);
   const fieldId = React.useId();
@@ -173,7 +177,6 @@ function AlertDialogContent({
       <Input
         id={fieldId}
         mono
-        autoFocus
         autoComplete="off"
         spellCheck={false}
         value={typed}
@@ -228,7 +231,6 @@ function AlertDialogContent({
         onOpenAutoFocus={(event) => {
           props.onOpenAutoFocus?.(event);
           if (confirmText === undefined || event.defaultPrevented) return;
-          setTyped("");
           event.preventDefault();
           document.getElementById(fieldId)?.focus();
         }}
