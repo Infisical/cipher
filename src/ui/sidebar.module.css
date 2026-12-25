@@ -24,7 +24,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
-  .chevron {
+  .chevron,
+  .sectionChevron {
     transition-duration: 0s;
   }
 }

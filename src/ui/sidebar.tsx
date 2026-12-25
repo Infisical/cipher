@@ -565,30 +565,56 @@ const SidebarItems = ({
 
 const SECTIONS_KEY = "cipher-sidebar-closed-sections";
 
-const readClosedSections = (): string[] => {
+let closedSectionsMemory = "[]";
+const closedSectionsListeners = new Set<() => void>();
+
+const closedSectionsSnapshot = () => {
   try {
-    const stored = JSON.parse(window.localStorage.getItem(SECTIONS_KEY) ?? "[]");
+    return window.localStorage.getItem(SECTIONS_KEY) ?? closedSectionsMemory;
+  } catch {
+    return closedSectionsMemory;
+  }
+};
+
+const parseClosedSections = (raw: string): string[] => {
+  try {
+    const stored = JSON.parse(raw);
     return Array.isArray(stored) ? stored.filter((entry) => typeof entry === "string") : [];
   } catch {
     return [];
   }
 };
 
+const subscribeClosedSections = (listener: () => void) => {
+  closedSectionsListeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    closedSectionsListeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+};
+
+const writeClosedSections = (sections: string[]) => {
+  closedSectionsMemory = JSON.stringify(sections);
+  try {
+    window.localStorage.setItem(SECTIONS_KEY, closedSectionsMemory);
+  } catch {
+    /* storage unavailable: the section still toggles for this page */
+  }
+  closedSectionsListeners.forEach((listener) => listener());
+};
+
 const useSectionOpen = (label?: string) => {
-  const [open, setOpen] = React.useState(() => !label || !readClosedSections().includes(label));
+  const raw = React.useSyncExternalStore(
+    subscribeClosedSections,
+    closedSectionsSnapshot,
+    () => "[]"
+  );
+  const open = !label || !parseClosedSections(raw).includes(label);
   const toggle = () => {
     if (!label) return;
-    const next = !open;
-    setOpen(next);
-    try {
-      const others = readClosedSections().filter((entry) => entry !== label);
-      window.localStorage.setItem(
-        SECTIONS_KEY,
-        JSON.stringify(next ? others : [...others, label])
-      );
-    } catch {
-      /* storage unavailable: the section still toggles for this page */
-    }
+    const others = parseClosedSections(closedSectionsSnapshot()).filter((entry) => entry !== label);
+    writeClosedSections(open ? [...others, label] : others);
   };
   return [open, toggle] as const;
 };
@@ -641,6 +667,7 @@ const SidebarSectionBlock = ({
       <button
         type="button"
         className={styles.sectionLabel}
+        data-sidebar-section=""
         aria-expanded={open}
         aria-controls={listId}
         onClick={toggle}
@@ -658,7 +685,9 @@ const SidebarSectionBlock = ({
 const moveFocus = (event: React.KeyboardEvent<HTMLElement>) => {
   if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
   const targets = [
-    ...event.currentTarget.querySelectorAll<HTMLElement>("[data-sidebar-target]")
+    ...event.currentTarget.querySelectorAll<HTMLElement>(
+      "[data-sidebar-target], [data-sidebar-section]"
+    )
   ].filter(
     (target) =>
       !target.closest("[hidden], [inert]") &&
@@ -1237,7 +1266,7 @@ const SidebarView = ({
                 const target = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
                   '[aria-current="page"]'
                 );
-                if (!target) return;
+                if (!target || target.closest("[hidden], [inert]")) return;
                 event.preventDefault();
                 target.focus();
               }}
