@@ -24,7 +24,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
-  .chevron {
+  .chevron,
+  .sectionChevron {
     transition-duration: 0s;
   }
 }
@@ -364,6 +365,34 @@
   height: 1px;
   background: var(--cipher-line-soft);
 }
+button.sectionLabel::after {
+  margin-inline-end: calc(var(--cipher-space-8) + var(--cipher-space-sidebar-row-inset));
+}
+button.sectionLabel {
+  gap: var(--cipher-space-4);
+  width: calc(100% + var(--cipher-space-8));
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+button.sectionLabel:hover {
+  color: var(--cipher-ink);
+}
+button.sectionLabel:focus-visible {
+  outline: var(--cipher-size-focus-ring) solid var(--cipher-ink);
+  outline-offset: calc(-1 * var(--cipher-size-focus-ring));
+}
+.sectionChevron {
+  flex: none;
+  margin-inline-start: -2px;
+  transition-property: transform;
+  transition-duration: var(--cipher-duration-slow);
+  transition-timing-function: var(--cipher-ease-standard);
+}
+.sectionLabel[aria-expanded="false"] > .sectionChevron {
+  transform: rotate(-90deg);
+}
 .sidebar[data-collapsed] .sectionLabel {
   height: 1px;
   margin: 0 calc(-1 * var(--cipher-space-8)) var(--cipher-space-8);
@@ -609,11 +638,71 @@ a.row[href] {
 .sidebar[data-collapsed] .footerSlot {
   flex: none;
 }
-.back {
+.row.back {
+  gap: var(--cipher-space-4);
+  height: var(--cipher-space-24);
+  font-family: var(--cipher-type-caption-font-family);
+  font-size: var(--cipher-type-caption-font-size);
+  line-height: var(--cipher-type-caption-line-height);
+  font-weight: var(--cipher-type-small-font-weight);
   color: var(--cipher-muted);
 }
-.back:hover {
+.row.back > .icon {
+  width: 10px;
+  height: 10px;
+}
+.row.back:hover,
+.row.back:focus-visible {
+  background: transparent;
   color: var(--cipher-ink);
+}
+.sidebar:not([data-collapsed]) .row.back {
+  width: auto;
+  max-width: 100%;
+}
+.sidebar:not([data-collapsed]) .nav {
+  padding-inline: 0;
+}
+.sidebar:not([data-collapsed]) .nav .row {
+  padding-inline: calc(var(--cipher-space-8) + var(--cipher-space-sidebar-row-inset));
+  border-radius: 0;
+}
+.sidebar:not([data-collapsed]) .nav .sectionLabel {
+  margin-inline-end: 0;
+  padding-inline-start: calc(var(--cipher-space-8) + var(--cipher-space-sidebar-row-inset));
+}
+.sidebar:not([data-collapsed]) .nav button.sectionLabel {
+  width: 100%;
+}
+.sidebar:not([data-collapsed]) .nav .children {
+  padding-inline-start: 0;
+}
+.sidebar:not([data-collapsed]) .nav .children::before {
+  left: calc(18px + var(--cipher-space-8));
+}
+.sidebar:not([data-collapsed]) .nav .children .row {
+  padding-inline-start: calc(28px + var(--cipher-space-8) + var(--cipher-space-sidebar-row-inset));
+}
+.sidebar:not([data-collapsed]) .nav [data-slot="list-highlight"][data-thumb="selection"] {
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-sidebar-current-mix), transparent),
+    transparent 80%
+  );
+  box-shadow: inset 2px 0 0 var(--cipher-hue-icon);
+}
+.sidebar:not([data-collapsed]) .nav .row[data-current],
+.sidebar:not([data-collapsed]) .nav .row[data-current]:hover,
+.sidebar:not([data-collapsed]) .nav .row[data-current]:active {
+  color: var(--cipher-ink);
+  --sidebar-row-icon: var(--cipher-hue-icon);
+}
+:where(:global(.cipher:not([data-scheme="dark"]))) .sidebar:not([data-collapsed]) .nav .row[data-current] {
+  --sidebar-row-icon: var(--cipher-hue-text);
+}
+.sidebar:not([data-collapsed]) .nav .row[data-current] .count[data-tone="accent"] {
+  background: var(--cipher-accent);
+  color: var(--cipher-on-accent);
 }
 .nav[data-enter="forward"] {
   animation: scopeForward var(--cipher-duration-moderate) var(--cipher-ease-standard) both;

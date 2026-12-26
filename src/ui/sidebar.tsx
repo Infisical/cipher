@@ -563,10 +563,131 @@ const SidebarItems = ({
   </ul>
 );
 
+const SECTIONS_KEY = "cipher-sidebar-closed-sections";
+
+let closedSectionsMemory = "[]";
+const closedSectionsListeners = new Set<() => void>();
+
+const closedSectionsSnapshot = () => {
+  try {
+    return window.localStorage.getItem(SECTIONS_KEY) ?? closedSectionsMemory;
+  } catch {
+    return closedSectionsMemory;
+  }
+};
+
+const parseClosedSections = (raw: string): string[] => {
+  try {
+    const stored = JSON.parse(raw);
+    return Array.isArray(stored) ? stored.filter((entry) => typeof entry === "string") : [];
+  } catch {
+    return [];
+  }
+};
+
+const subscribeClosedSections = (listener: () => void) => {
+  closedSectionsListeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    closedSectionsListeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+};
+
+const writeClosedSections = (sections: string[]) => {
+  closedSectionsMemory = JSON.stringify(sections);
+  try {
+    window.localStorage.setItem(SECTIONS_KEY, closedSectionsMemory);
+  } catch {
+    /* storage unavailable: the section still toggles for this page */
+  }
+  closedSectionsListeners.forEach((listener) => listener());
+};
+
+const useSectionOpen = (label?: string) => {
+  const raw = React.useSyncExternalStore(
+    subscribeClosedSections,
+    closedSectionsSnapshot,
+    () => "[]"
+  );
+  const open = !label || !parseClosedSections(raw).includes(label);
+  const toggle = () => {
+    if (!label) return;
+    const others = parseClosedSections(closedSectionsSnapshot()).filter((entry) => entry !== label);
+    writeClosedSections(open ? [...others, label] : others);
+  };
+  return [open, toggle] as const;
+};
+
+const SidebarSectionBlock = ({
+  section,
+  current,
+  rail,
+  onNavigate
+}: {
+  section: SidebarSection;
+  current?: string;
+  rail: boolean;
+  onNavigate?: SidebarProps["onNavigate"];
+}) => {
+  const [open, toggle] = useSectionOpen(section.label);
+  const listId = React.useId();
+  const railGroup = rail && section.icon && section.label;
+  const items = (
+    <SidebarItems
+      items={
+        railGroup
+          ? [
+              {
+                id: `section-${section.label}`,
+                label: section.label as string,
+                icon: section.icon,
+                children: section.items
+              }
+            ]
+          : section.items
+      }
+      current={current}
+      rail={rail}
+      onNavigate={onNavigate}
+    />
+  );
+  if (!section.label || railGroup) return <div className={styles.section}>{items}</div>;
+  if (rail)
+    return (
+      <div className={styles.section}>
+        <p className={styles.sectionLabel}>
+          <span>{section.label}</span>
+        </p>
+        {items}
+      </div>
+    );
+  return (
+    <div className={styles.section}>
+      <button
+        type="button"
+        className={styles.sectionLabel}
+        data-sidebar-section=""
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={toggle}
+      >
+        <Icon name="chev-down" size={12} className={styles.sectionChevron} />
+        <span>{section.label}</span>
+      </button>
+      <AnimatedCollapse open={open} id={listId}>
+        {items}
+      </AnimatedCollapse>
+    </div>
+  );
+};
+
 const moveFocus = (event: React.KeyboardEvent<HTMLElement>) => {
   if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
   const targets = [
-    ...event.currentTarget.querySelectorAll<HTMLElement>("[data-sidebar-target]")
+    ...event.currentTarget.querySelectorAll<HTMLElement>(
+      "[data-sidebar-target], [data-sidebar-section]"
+    )
   ].filter(
     (target) =>
       !target.closest("[hidden], [inert]") &&
@@ -1057,30 +1178,13 @@ const SidebarView = ({
               </div>
             )}
             {shownSections.map((section, index) => (
-              <div key={section.label ?? index} className={styles.section}>
-                {section.label && !(rail && section.icon) && (
-                  <p className={styles.sectionLabel}>
-                    <span>{section.label}</span>
-                  </p>
-                )}
-                <SidebarItems
-                  items={
-                    rail && section.icon && section.label
-                      ? [
-                          {
-                            id: `section-${section.label}`,
-                            label: section.label,
-                            icon: section.icon,
-                            children: section.items
-                          }
-                        ]
-                      : section.items
-                  }
-                  current={current}
-                  rail={rail}
-                  onNavigate={navigate}
-                />
-              </div>
+              <SidebarSectionBlock
+                key={section.label ?? index}
+                section={section}
+                current={current}
+                rail={rail}
+                onNavigate={navigate}
+              />
             ))}
             <ListHighlight />
           </div>
@@ -1162,7 +1266,7 @@ const SidebarView = ({
                 const target = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
                   '[aria-current="page"]'
                 );
-                if (!target) return;
+                if (!target || target.closest("[hidden], [inert]")) return;
                 event.preventDefault();
                 target.focus();
               }}
