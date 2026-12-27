@@ -180,7 +180,7 @@ interface DataTableBaseProps<Row> {
   height?: number | "fill";
   /**
    * Renders only the rows near the visible part of whatever scrolls the table: its own window with
-   * height, otherwise the scroll area or page around it. Unset, a table of more than 100 rows is
+   * height, otherwise the scroll area or page around it. Unset, a table of more than 300 rows is
    * windowed and looks the same as before: rows keep their own heights, groups and tree rows are
    * windowed too, and a row the user pressed or focused stays mounted. false renders every row. A
    * table with reorder is never windowed.

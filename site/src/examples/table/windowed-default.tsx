@@ -65,7 +65,7 @@ export default function WindowedDefault() {
       </div>
       <figcaption className="text-muted-foreground text-xs">
         1,200 rows in six groups, scrolling with the page around the table. A DataTable of more than
-        100 rows is windowed without a prop: rows keep their own heights, group selection still
+        300 rows is windowed without a prop: rows keep their own heights, group selection still
         covers rows that are not mounted, and virtual=&#123;false&#125; renders every row.
       </figcaption>
     </figure>

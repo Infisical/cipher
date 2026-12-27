@@ -2702,7 +2702,7 @@
         "module": "table/windowed-rows"
       },
       {
-        "title": "DataTable windowed by default above 100 rows",
+        "title": "DataTable windowed by default above 300 rows",
         "module": "table/windowed-default"
       },
       {
