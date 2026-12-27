@@ -2,6 +2,14 @@ import * as React from "react";
 
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuTrigger
+} from "./context-menu";
 import { EmptyScope } from "./empty";
 import {
   canEditColumn,
@@ -426,6 +434,10 @@ export function DataGrid<Row>({
       select(0, 0);
       return;
     }
+    if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+      if (openMenuAtActiveCell()) event.preventDefault();
+      return;
+    }
     const mod = event.ctrlKey || event.metaKey;
     const r = rowIndex < 0 ? 0 : rowIndex;
     const c = colIndex < 0 ? 0 : colIndex;
@@ -506,44 +518,107 @@ export function DataGrid<Row>({
       startEdit(r, c, event.key);
     }
   };
-  const copy = (event: React.ClipboardEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget || !range) return;
+  const selectedText = (): { text: string; count: number } | null => {
+    if (!range) return null;
     const values: GridValue[][] = [];
     for (let r = range.r0; r <= range.r1; r += 1) {
       const row = rows[r];
-      if (!row) return;
+      if (!row) return null;
       const line: GridValue[] = [];
       for (let c = range.c0; c <= range.c1; c += 1) {
         const column = columns[c];
-        if (!column) return;
+        if (!column) return null;
         if (column.sensitive) {
-          event.preventDefault();
           setStatus("Protected cells cannot be copied from the grid.");
-          return;
+          return null;
         }
         line.push(column.getValue(row));
       }
       values.push(line);
     }
-    event.preventDefault();
-    const text = encodeTsv(values);
-    event.clipboardData.setData("text/plain", text);
-    const count = values.reduce((sum, line) => sum + line.length, 0);
+    return { text: encodeTsv(values), count: values.reduce((sum, line) => sum + line.length, 0) };
+  };
+  const copied = ({ text, count }: { text: string; count: number }) => {
     setStatus(`Copied ${count} cells`);
     onCopy?.(text, count);
   };
-  const paste = (event: React.ClipboardEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget || !selection || !editable || busy) return;
-    event.preventDefault();
-    const result = pasteGrid({
-      rows,
-      columns,
-      getRowId,
-      active: selection.active,
-      text: event.clipboardData.getData("text/plain")
-    });
+  const canPaste = !!selection && editable && !!onCellsChange && !busy;
+  const pasteText = (text: string, target?: GridCell) => {
+    if (!selection || !canPaste) return;
+    if (
+      target &&
+      (selection.active.rowId !== target.rowId || selection.active.columnId !== target.columnId)
+    ) {
+      setStatus("The selection changed before the clipboard was read. Paste again.");
+      return;
+    }
+    const result = pasteGrid({ rows, columns, getRowId, active: selection.active, text });
     if ("error" in result) setStatus(result.error);
     else change(result.changes);
+  };
+  const latestPasteText = React.useRef(pasteText);
+  React.useLayoutEffect(() => {
+    latestPasteText.current = pasteText;
+  });
+  const onClipboard = React.useEffectEvent((event: ClipboardEvent) => {
+    if (!grid.current || document.activeElement !== grid.current || !event.clipboardData) return;
+    if (event.type === "copy") {
+      if (!range) return;
+      event.preventDefault();
+      const selected = selectedText();
+      if (!selected) return;
+      event.clipboardData.setData("text/plain", selected.text);
+      copied(selected);
+    } else if (canPaste) {
+      event.preventDefault();
+      pasteText(event.clipboardData.getData("text/plain"));
+    }
+  });
+  // Firefox sends copy and paste to the body, not the focused grid, when no text is selected.
+  React.useEffect(() => {
+    const listener = (event: ClipboardEvent) => onClipboard(event);
+    document.addEventListener("copy", listener);
+    document.addEventListener("paste", listener);
+    return () => {
+      document.removeEventListener("copy", listener);
+      document.removeEventListener("paste", listener);
+    };
+  }, []);
+  const copyFromMenu = async () => {
+    const selected = selectedText();
+    if (!selected) return;
+    try {
+      await navigator.clipboard.writeText(selected.text);
+      copied(selected);
+    } catch {
+      setStatus("The browser blocked clipboard access. Copy with the keyboard shortcut instead.");
+    }
+  };
+  const pasteFromMenu = async () => {
+    if (!selection) return;
+    const target = selection.active;
+    let text: string;
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      setStatus("The browser blocked clipboard access. Paste with the keyboard shortcut instead.");
+      return;
+    }
+    if (grid.current) latestPasteText.current(text, target);
+  };
+  const openMenuAtActiveCell = (): boolean => {
+    const cell = grid.current?.querySelector<HTMLElement>('[role="gridcell"][data-active]');
+    if (!cell) return false;
+    const bounds = cell.getBoundingClientRect();
+    cell.dispatchEvent(
+      new MouseEvent("contextmenu", {
+        bubbles: true,
+        cancelable: true,
+        clientX: bounds.left,
+        clientY: bounds.bottom
+      })
+    );
+    return true;
   };
   const resize = (id: string, width: number | null) => {
     setWidths((old) => {
@@ -590,6 +665,15 @@ export function DataGrid<Row>({
   const renderRow = (r: number) => {
     const row = rows[r];
     if (!row) return null;
+    const selectRow = () => {
+      const first = columns[0];
+      const last = columns[columns.length - 1];
+      if (first && last)
+        setSelection({
+          anchor: { rowId: getRowId(row), columnId: first.id },
+          active: { rowId: getRowId(row), columnId: last.id }
+        });
+    };
     return (
       <div
         role="row"
@@ -611,15 +695,12 @@ export function DataGrid<Row>({
           <button
             type="button"
             tabIndex={-1}
-            onClick={() => {
-              const first = columns[0];
-              const last = columns[columns.length - 1];
-              if (first && last)
-                setSelection({
-                  anchor: { rowId: getRowId(row), columnId: first.id },
-                  active: { rowId: getRowId(row), columnId: last.id }
-                });
+            onMouseDown={(event) => {
+              if (event.button !== 2 || edit || (range && r >= range.r0 && r <= range.r1)) return;
+              selectRow();
+              focusGrid();
             }}
+            onClick={selectRow}
           >
             {r + rowNumberStart}
           </button>
@@ -670,6 +751,10 @@ export function DataGrid<Row>({
               onMouseDown={(event) => {
                 if (editing || busy) return;
                 event.preventDefault();
+                if (event.button === 2 && selected) {
+                  focusGrid();
+                  return;
+                }
                 if (edit) {
                   setStatus("Finish or cancel the current edit first.");
                   return;
@@ -749,8 +834,9 @@ export function DataGrid<Row>({
         className={styles.gridScroll}
         style={{ maxHeight: height }}
         onKeyDown={onKeyDown}
-        onCopy={copy}
-        onPaste={paste}
+        onContextMenu={(event) => {
+          if (event.target === event.currentTarget && openMenuAtActiveCell()) event.preventDefault();
+        }}
         onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
       >
         <div
@@ -880,14 +966,58 @@ export function DataGrid<Row>({
             </div>
           )}
         </div>
-        <div
-          role="rowgroup"
-          style={
-            height ? { position: "relative", height: rows.length * effectiveRowHeight } : undefined
-          }
-        >
-          {visible.map(renderRow)}
-        </div>
+        <ContextMenu>
+          <ContextMenuTrigger asChild disabled={!!edit || !rows.length}>
+            <div
+              role="rowgroup"
+              style={
+                height
+                  ? { position: "relative", height: rows.length * effectiveRowHeight }
+                  : undefined
+              }
+            >
+              {visible.map(renderRow)}
+            </div>
+          </ContextMenuTrigger>
+          <ContextMenuContent aria-label={`Actions for ${label}`}>
+            <ContextMenuItem onSelect={copyFromMenu}>
+              Copy
+              <ContextMenuShortcut>mod+C</ContextMenuShortcut>
+            </ContextMenuItem>
+            {editable && onCellsChange && (
+              <>
+                <ContextMenuItem
+                  disabledReason={busy ? "Wait for the save to finish" : undefined}
+                  onSelect={pasteFromMenu}
+                >
+                  Paste
+                  <ContextMenuShortcut>mod+V</ContextMenuShortcut>
+                </ContextMenuItem>
+                <ContextMenuSeparator />
+                <ContextMenuItem
+                  disabledReason={busy ? "Wait for the save to finish" : undefined}
+                  onSelect={() => {
+                    const changes = selectedChanges("");
+                    if (changes) change(changes);
+                  }}
+                >
+                  Clear
+                  <ContextMenuShortcut>alt+Delete</ContextMenuShortcut>
+                </ContextMenuItem>
+                <ContextMenuItem
+                  disabledReason={busy ? "Wait for the save to finish" : undefined}
+                  onSelect={() => {
+                    const changes = selectedChanges(null);
+                    if (changes) change(changes);
+                  }}
+                >
+                  Set NULL
+                  <ContextMenuShortcut>Delete</ContextMenuShortcut>
+                </ContextMenuItem>
+              </>
+            )}
+          </ContextMenuContent>
+        </ContextMenu>
         {!rows.length && (
           <div className={styles.empty}>
             <EmptyScope size="sm">{empty}</EmptyScope>
