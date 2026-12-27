@@ -687,7 +687,7 @@ export function DataGrid<Row>({
             type="button"
             tabIndex={-1}
             onMouseDown={(event) => {
-              if (event.button !== 2 || (range && r >= range.r0 && r <= range.r1)) return;
+              if (event.button !== 2 || edit || (range && r >= range.r0 && r <= range.r1)) return;
               selectRow();
               focusGrid();
             }}
