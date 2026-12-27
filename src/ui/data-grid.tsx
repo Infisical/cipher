@@ -543,8 +543,15 @@ export function DataGrid<Row>({
     onCopy?.(text, count);
   };
   const canPaste = !!selection && editable && !!onCellsChange && !busy;
-  const pasteText = (text: string) => {
+  const pasteText = (text: string, target?: GridCell) => {
     if (!selection || !canPaste) return;
+    if (
+      target &&
+      (selection.active.rowId !== target.rowId || selection.active.columnId !== target.columnId)
+    ) {
+      setStatus("The selection changed before the clipboard was read. Paste again.");
+      return;
+    }
     const result = pasteGrid({ rows, columns, getRowId, active: selection.active, text });
     if ("error" in result) setStatus(result.error);
     else change(result.changes);
@@ -588,6 +595,8 @@ export function DataGrid<Row>({
     }
   };
   const pasteFromMenu = async () => {
+    if (!selection) return;
+    const target = selection.active;
     let text: string;
     try {
       text = await navigator.clipboard.readText();
@@ -595,7 +604,7 @@ export function DataGrid<Row>({
       setStatus("The browser blocked clipboard access. Paste with the keyboard shortcut instead.");
       return;
     }
-    if (grid.current) latestPasteText.current(text);
+    if (grid.current) latestPasteText.current(text, target);
   };
   const openMenuAtActiveCell = (): boolean => {
     const cell = grid.current?.querySelector<HTMLElement>('[role="gridcell"][data-active]');
