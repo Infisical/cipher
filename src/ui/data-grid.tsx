@@ -549,6 +549,10 @@ export function DataGrid<Row>({
     if ("error" in result) setStatus(result.error);
     else change(result.changes);
   };
+  const latestPasteText = React.useRef(pasteText);
+  React.useLayoutEffect(() => {
+    latestPasteText.current = pasteText;
+  });
   const onClipboard = React.useEffectEvent((event: ClipboardEvent) => {
     if (!grid.current || document.activeElement !== grid.current || !event.clipboardData) return;
     if (event.type === "copy") {
@@ -591,10 +595,10 @@ export function DataGrid<Row>({
       setStatus("The browser blocked clipboard access. Paste with the keyboard shortcut instead.");
       return;
     }
-    pasteText(text);
+    if (grid.current) latestPasteText.current(text);
   };
   const openMenuAtActiveCell = (): boolean => {
-    const cell = grid.current?.querySelector<HTMLElement>("[data-active]");
+    const cell = grid.current?.querySelector<HTMLElement>('[role="gridcell"][data-active]');
     if (!cell) return false;
     const bounds = cell.getBoundingClientRect();
     cell.dispatchEvent(
@@ -652,6 +656,15 @@ export function DataGrid<Row>({
   const renderRow = (r: number) => {
     const row = rows[r];
     if (!row) return null;
+    const selectRow = () => {
+      const first = columns[0];
+      const last = columns[columns.length - 1];
+      if (first && last)
+        setSelection({
+          anchor: { rowId: getRowId(row), columnId: first.id },
+          active: { rowId: getRowId(row), columnId: last.id }
+        });
+    };
     return (
       <div
         role="row"
@@ -673,15 +686,12 @@ export function DataGrid<Row>({
           <button
             type="button"
             tabIndex={-1}
-            onClick={() => {
-              const first = columns[0];
-              const last = columns[columns.length - 1];
-              if (first && last)
-                setSelection({
-                  anchor: { rowId: getRowId(row), columnId: first.id },
-                  active: { rowId: getRowId(row), columnId: last.id }
-                });
+            onMouseDown={(event) => {
+              if (event.button !== 2 || (range && r >= range.r0 && r <= range.r1)) return;
+              selectRow();
+              focusGrid();
             }}
+            onClick={selectRow}
           >
             {r + rowNumberStart}
           </button>
