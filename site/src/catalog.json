@@ -1396,6 +1396,10 @@
       {
         "title": "Select all with a cap and loading",
         "module": "floating-action-bar/select-all"
+      },
+      {
+        "title": "An action with a keyboard shortcut",
+        "module": "floating-action-bar/shortcut"
       }
     ]
   },
