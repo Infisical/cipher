@@ -37,6 +37,8 @@ export interface FloatingAction {
   /** With disabledReason: the one step that lifts the block, such as "Deselect folders". The reason and this button then show in a popover that opens on hover, click, tap, Enter and Space, since a tooltip cannot hold a control. In More it is listed as its own item under the blocked one. */
   disabledFix?: { label: string; icon?: IconSource; onClick: () => void };
   loading?: boolean;
+  /** A key the page binds to this action, such as "mod+S" for a save. It shows with the label in a tooltip on hover and keyboard focus; the page still listens for the key itself. */
+  shortcut?: string;
 }
 
 export type FloatingActionBarProps = {
@@ -253,7 +255,7 @@ const InlineAction = ({ action }: { action: FloatingAction }) => {
         </DropdownMenuContent>
       </DropdownMenu>
     );
-  return (
+  const button = (
     <Button
       data-action-label={action.label}
       variant={action.danger ? "danger-ghost" : "ghost"}
@@ -266,6 +268,12 @@ const InlineAction = ({ action }: { action: FloatingAction }) => {
     >
       {action.label}
     </Button>
+  );
+  if (!action.shortcut || action.disabledReason) return button;
+  return (
+    <Tooltip content={action.label} shortcut={action.shortcut}>
+      {button}
+    </Tooltip>
   );
 };
 
