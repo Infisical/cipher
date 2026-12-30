@@ -26,7 +26,7 @@ import {
 
 type Account = { id: string; name: string; host: string };
 
-const accounts: Account[] = Array.from({ length: 300 }, (_, index) => ({
+const accounts: Account[] = Array.from({ length: 600 }, (_, index) => ({
   id: `account-${index + 1}`,
   name: `svc-account-${String(index + 1).padStart(3, "0")}`,
   host: `db-${(index % 12) + 1}.internal.example`
@@ -116,7 +116,7 @@ export default function WindowedRowControls() {
         </Table>
       </ScrollArea>
       <figcaption className="text-muted-foreground text-xs">
-        300 rows each, windowed. A row's menu, popover and dropdown open on a pointer press as they
+        600 rows each, windowed. A row's menu, popover and dropdown open on a pointer press as they
         do in a short table.{picked ? ` Last picked: ${picked}.` : ""}
       </figcaption>
     </figure>

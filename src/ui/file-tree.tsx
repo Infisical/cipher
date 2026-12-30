@@ -50,7 +50,7 @@ export interface FileTreeProps {
   onCheckedChange?: (ids: string[]) => void;
   /**
    * Renders only the rows near the visible part of whatever scrolls the tree: the tree itself with
-   * maxHeight, otherwise the scroll area or page around it. Unset, a tree showing more than 100 rows
+   * maxHeight, otherwise the scroll area or page around it. Unset, a tree showing more than 300 rows
    * is windowed and looks the same, without the expand and collapse motion. false renders every
    * row; true windows at any size.
    */

@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-virtual";
 
 /** A table at or under this many rows renders all of them, so find-in-page reaches every row. */
-export const ROW_WINDOW_THRESHOLD = 100;
+export const ROW_WINDOW_THRESHOLD = 300;
 const OVERSCAN = 10;
 
 export type RowWindowItem =

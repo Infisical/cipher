@@ -584,7 +584,7 @@ export type TableRowsHandle = {
 /**
  * A TableBody's rows, rendered from a count and a row renderer so that a long table mounts only
  * the rows near the visible part of whatever scrolls it: the page, a scroll area or sheet around
- * the table, or the table's own capped container. Above 100 rows it windows by default. A row the
+ * the table, or the table's own capped container. Above 300 rows it windows by default. A row the
  * user pressed or focused stays mounted, so state it holds (a revealed value, an open editor)
  * survives scrolling away. Rows stay real table rows, so a sticky header, pinned columns and a
  * column window keep working.
@@ -609,7 +609,7 @@ function TableRows({
   renderRow: (index: number) => React.ReactNode;
   /** The table's aria-rowcount while windowed, header rows included. Defaults to count plus the header rows. */
   rowCount?: number;
-  /** false renders every row. true windows at any count. Defaults to windowing above 100 rows. */
+  /** false renders every row. true windows at any count. Defaults to windowing above 300 rows. */
   virtual?: boolean;
   /** Keys of rows to keep mounted that the user may never press or focus, such as one opened with an editor already showing. */
   keepMounted?: readonly string[];
