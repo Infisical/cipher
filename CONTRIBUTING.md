@@ -1,15 +1,15 @@
 # Contributing to Cipher
 
-Thanks for helping improve Cipher. Bug reports, fixes and new examples are all welcome.
+Bug reports, component requests and feedback are all welcome: [open an issue](https://github.com/Infisical/cipher/issues/new/choose). We no longer accept external pull requests. See our [contributing guide](https://infisical.com/docs/contributing/getting-started/overview) for why we made this decision.
 
-For anything bigger than a small fix, such as a new component, a new prop or a change to how something looks, open an issue first so we can agree on the approach before you write the code.
+The rest of this page is for the Infisical team, and for anyone who wants to run Cipher locally.
 
 ## Set up
 
 You need Node.js 24 and npm.
 
 ```bash
-$ git clone https://github.com/<your-username>/cipher
+$ git clone https://github.com/Infisical/cipher
 $ cd cipher
 $ npm ci
 $ npm run site
